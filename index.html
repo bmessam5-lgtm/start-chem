@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start Chem - ERP</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+</head>
+<body class="bg-slate-100">
+<div id="login" class="min-h-screen flex items-center justify-center p-4">
+<div class="bg-white w-full max-w-md rounded-2xl shadow p-6">
+<h1 class="text-3xl font-black text-center text-blue-700">START CHEM</h1>
+<p class="text-center text-slate-500 mb-6">1,157 صنف عطور - أسعار أبريل 2026</p>
+<input id="u" placeholder="اسم المستخدم" class="w-full border p-3 rounded-xl mb-3">
+<input id="p" type="password" placeholder="كلمة المرور" class="w-full border p-3 rounded-xl mb-3">
+<button onclick="doLogin()" class="w-full bg-blue-700 text-white p-3 rounded-xl font-bold">دخول</button>
+<p class="text-xs text-center mt-3">admin / admin123 - stock / 1234 - sales / 1234 - buy / 1234 - acc / 1234</p>
+</div></div>
+<div id="app" class="hidden">
+<header class="bg-blue-800 text-white p-4 flex justify-between"><div><b>START CHEM</b><div id="who" class="text-xs"></div></div><button onclick="logout()" class="bg-white/20 px-3 rounded-lg">خروج</button></header>
+<nav class="flex gap-2 p-3 overflow-auto bg-white shadow">
+<button onclick="show('dash')" class="bg-blue-100 px-4 py-2 rounded-full">لوحة التحكم</button>
+<button data-perm="stock" onclick="show('stock')" class="bg-blue-100 px-4 py-2 rounded-full">المخزون</button>
+<button data-perm="sales" onclick="show('sales')" class="bg-blue-100 px-4 py-2 rounded-full">الفواتير</button>
+<button data-perm="buy" onclick="show('buy')" class="bg-blue-100 px-4 py-2 rounded-full">المشتريات</button>
+<button data-perm="acc" onclick="show('acc')" class="bg-blue-100 px-4 py-2 rounded-full">الحسابات</button>
+</nav>
+<main class="p-4 max-w-6xl mx-auto">
+<section id="dash">
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+<div class="bg-white p-4 rounded-xl shadow">الأصناف<div id="c1" class="text-2xl font-black">0</div></div>
+<div class="bg-white p-4 rounded-xl shadow">الفواتير<div id="c2" class="text-2xl font-black">0</div></div>
+<div class="bg-white p-4 rounded-xl shadow">المبيعات<div id="c3" class="text-2xl font-black">0 ج</div></div>
+<div class="bg-white p-4 rounded-xl shadow">أصناف ناقصة<div id="c4" class="text-2xl font-black text-red-600">0</div></div>
+</div>
+<button onclick="loadExcel()" class="mt-4 bg-orange-500 text-white px-4 py-2 rounded-xl font-bold">تحميل أصناف من ملف الإكسيل (1,157 صنف)</button>
+<p class="text-xs mt-2 text-slate-500">لازم ملف الإكسيل يكون جنب ملف index.html بنفس الاسم. أو اختار الملف يدوي:</p>
+<input type="file" id="fileInput" accept=".xlsx" onchange="loadFile(this.files[0])" class="mt-2">
+</section>
+<section id="stock" class="hidden">
+<div class="flex gap-2 mb-3"><input id="search" oninput="renderStock()" placeholder="ابحث بالكود أو الاسم... مثال 500526" class="flex-1 border p-3 rounded-xl"><button onclick="addProduct()" class="bg-green-600 text-white px-4 rounded-xl">+ صنف</button></div>
+<div id="stockList" class="space-y-2"></div>
+</section>
+<section id="sales" class="hidden">
+<div class="bg-white p-4 rounded-xl shadow">
+<input id="cust" placeholder="اسم العميل" class="w-full border p-3 rounded-xl mb-2">
+<select id="prodSel" class="w-full border p-3 rounded-xl mb-2"></select>
+<div class="flex gap-2"><input id="qty" type="number" value="1" class="border p-3 rounded-xl flex-1"><input id="price" type="number" placeholder="السعر" class="border p-3 rounded-xl flex-1"></div>
+<button onclick="makeInvoice()" class="w-full bg-blue-700 text-white p-3 rounded-xl mt-3 font-bold">حفظ الفاتورة وخصم من المخزون</button>
+</div><div id="invList" class="mt-4 space-y-2"></div>
+</section>
+<section id="buy" class="hidden"><div class="bg-white p-4 rounded-xl shadow">المشتريات: زود الكمية من المخزون بزرار +</div></section>
+<section id="acc" class="hidden"><div class="bg-white p-4 rounded-xl shadow" id="accBox"></div></section>
+</main></div>
+<script>
+let USERS={admin:{pass:'admin123',role:'مدير عام',perms:['all']},stock:{pass:'1234',role:'مخزون',perms:['stock']},sales:{pass:'1234',role:'مبيعات',perms:['sales']},buy:{pass:'1234',role:'مشتريات',perms:['buy']},acc:{pass:'1234',role:'محاسب',perms:['acc']}};
+let products=JSON.parse(localStorage.getItem('sc_products')||'[]');
+let invoices=JSON.parse(localStorage.getItem('sc_inv')||'[]');
+let cur=null;
+function save(){localStorage.setItem('sc_products',JSON.stringify(products));localStorage.setItem('sc_inv',JSON.stringify(invoices));}
+function doLogin(){let u=document.getElementById('u').value.trim(),p=document.getElementById('p').value;if(USERS[u]&&USERS[u].pass===p){cur=USERS[u];cur.name=u;document.getElementById('login').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('who').innerText=u+' - '+cur.role;if(!cur.perms.includes('all')){document.querySelectorAll('[data-perm]').forEach(b=>{if(!cur.perms.includes(b.dataset.perm))b.style.display='none';});}renderAll();}else alert('يوزر أو باسورد غلط');}
+function logout(){location.reload();}
+function show(id){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');}
+async function loadExcel(){try{let r=await fetch('Price_list_APR_2026_Ahmed_El_Iraqi.xlsx');let b=await r.arrayBuffer();parseExcel(b);}catch(e){alert('ملف الإكسيل مش جنب ملف HTML - اختاره يدوي من تحت');}}
+function loadFile(f){let rd=new FileReader();rd.onload=e=>parseExcel(e.target.result);rd.readAsArrayBuffer(f);}
+function parseExcel(buf){let wb=XLSX.read(buf,{type:'array'});let ws=wb.Sheets[wb.SheetNames[1]||wb.SheetNames[0]];let rows=XLSX.utils.sheet_to_json(ws,{header:1});products=[];rows.forEach(r=>{if(r[0]&&r[1]&&r[2]&&!isNaN(r[2])){products.push({code:String(r[0]),name:r[1],price:Number(r[2]),qty:0});}});save();renderAll();alert('تم تحميل '+products.length+' صنف');}
+function renderAll(){document.getElementById('c1').innerText=products.length;document.getElementById('c2').innerText=invoices.length;document.getElementById('c3').innerText=invoices.reduce((a,b)=>a+b.total,0)+' ج';document.getElementById('c4').innerText=products.filter(p=>p.qty<10).length;renderStock();let sel=document.getElementById('prodSel');sel.innerHTML=products.map((p,i)=>`<option value="${i}">${p.code} - ${p.name} - ${p.price}ج - مخزون ${p.qty}</option>`).join('');document.getElementById('invList').innerHTML=invoices.map(inv=>`<div class="bg-white p-3 rounded-xl shadow flex justify-between"><div><b>${inv.cust}</b><div class="text-xs">${inv.prod} × ${inv.qty}</div></div><b>${inv.total} ج</b></div>`).join('');document.getElementById('accBox').innerHTML='إجمالي المبيعات: <b>'+invoices.reduce((a,b)=>a+b.total,0)+' ج</b>';}
+function renderStock(){let q=(document.getElementById('search').value||'').toLowerCase();let list=products.filter(p=>(p.code+' '+p.name).toLowerCase().includes(q)).slice(0,50);document.getElementById('stockList').innerHTML=list.map(p=>`<div class="bg-white p-3 rounded-xl shadow flex justify-between items-center"><div><b>${p.code} - ${p.name}</b><div class="text-xs">السعر ${p.price} ج</div></div><div class="flex items-center gap-2"><button onclick="chgQty('${p.code}',-1)" class="bg-slate-200 px-2 rounded">-</button><b>${p.qty}</b><button onclick="chgQty('${p.code}',1)" class="bg-slate-200 px-2 rounded">+</button></div></div>`).join('')||'<p>لسه محملتش الأصناف - دوس تحميل من ملف الإكسيل فوق</p>';}
+function chgQty(code,d){let p=products.find(x=>x.code===code);p.qty=Math.max(0,p.qty+d);save();renderAll();}
+function addProduct(){let c=prompt('الكود:');let n=prompt('اسم الصنف:');if(!n)return;let pr=+prompt('السعر:')||0;products.push({code:c||'',name:n,price:pr,qty:0});save();renderAll();}
+function makeInvoice(){let idx=+document.getElementById('prodSel').value;let cust=document.getElementById('cust').value||'عميل نقدي';let qty=+document.getElementById('qty').value||1;let price=+document.getElementById('price').value||products[idx].price;if(products[idx].qty<qty)return alert('الكمية غير كافية - زود المخزون الأول');products[idx].qty-=qty;invoices.unshift({cust,prod:products[idx].name,qty,total:qty*price});save();renderAll();alert('تم حفظ الفاتورة');}
+renderAll();
+</script></body></html>
