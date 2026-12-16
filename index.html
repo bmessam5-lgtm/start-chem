@@ -1733,7 +1733,7 @@
     // AUTO-CLOUD SYNC PRESET FOR START CHEM
     (function setupAutoCloud() {
       // ضع هنا رابط قاعدة Firebase الخاص بالشركة ليتصل به كل موظف تلقائياً بدون أي إعداد:
-      const PRESET_CLOUD_URL = "";
+      const PRESET_CLOUD_URL = "https://start-chem-default-rtdb.europe-west1.firebasedatabase.app";
       if (PRESET_CLOUD_URL && !db.cloudDbUrl) {
         db.cloudDbUrl = PRESET_CLOUD_URL;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
