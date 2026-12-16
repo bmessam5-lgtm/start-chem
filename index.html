@@ -1,0 +1,1785 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>start chem | start chem ERP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg-main: #0f1110;
+      --bg-card: #181a19;
+      --bg-card-2: #1f2220;
+      --border-color: #2b2f2d;
+      --brand-green: #10b981;
+      --brand-green-dark: #059669;
+      --amber-alert: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.08);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+    }
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+    body { background-color: var(--bg-main); color: var(--text-main); margin: 0; padding: 0; }
+    .card { background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; }
+    .card-inner { background-color: var(--bg-card-2); border: 1px solid var(--border-color); border-radius: 12px; }
+    .alert-card {
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.14) 0%, rgba(24, 26, 25, 0.96) 100%);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-right: 4px solid #f59e0b;
+      border-radius: 14px;
+    }
+    .btn-dark {
+      background-color: #232725; border: 1px solid #343936; color: #f3f4f6;
+      border-radius: 10px; transition: all 0.15s ease;
+    }
+    .btn-dark:hover { background-color: #2d3230; border-color: #4b524e; }
+    .btn-green {
+      background-color: #10b981; color: #062117; font-weight: 700;
+      border-radius: 10px; transition: all 0.15s ease;
+    }
+    .btn-green:hover { background-color: #34d399; }
+    .input-dark {
+      background-color: #141615; border: 1px solid #2e3330; color: #f3f4f6;
+      border-radius: 10px; padding: 10px 14px; width: 100%; outline: none;
+    }
+    .input-dark:focus { border-color: #10b981; }
+    .nav-item.active { background-color: rgba(16, 185, 129, 0.14); color: #34d399; border-color: rgba(16, 185, 129, 0.4); }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #141615; }
+    ::-webkit-scrollbar-thumb { background: #2e3330; border-radius: 4px; }
+    @media print {
+      body { background: #fff !important; color: #000 !important; }
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+    }
+  </style>
+  <meta name="theme-color" content="#10b981" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="start chem" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="manifest" href="manifest.json" />
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- LOGIN SCREEN -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="card w-full max-w-md p-6 sm:p-8 shadow-2xl">
+      <div class="flex items-center justify-between bg-[#141615] border border-[#2b2f2d] rounded-2xl p-4 mb-6">
+        <div class="text-right">
+          <h1 class="text-xl font-extrabold text-white leading-tight">start chem</h1>
+          <p class="text-xs font-bold tracking-wider text-emerald-400 mt-0.5">START CHEM</p>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-emerald-500 flex items-center justify-center shadow-lg">
+          <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 3h6M10 3v5.5L4.5 18A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-3L14 8.5V3" />
+            <polygon points="12 12 13.1 14.2 15.5 14.5 13.7 16.2 14.2 18.5 12 17.4 9.8 18.5 10.3 16.2 8.5 14.5 10.9 14.2 12 12" fill="#facc15" stroke="none"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="flex gap-2 mb-5 bg-[#141615] p-1 rounded-xl border border-[#2b2f2d]">
+        <button id="tabLoginBtn" onclick="switchAuthTab('login')" class="flex-1 py-2 rounded-lg text-sm font-bold bg-emerald-500 text-black">تسجيل الدخول</button>
+        <button id="tabRegisterBtn" onclick="switchAuthTab('register')" class="flex-1 py-2 rounded-lg text-sm font-bold text-gray-400">ربط سحابي (أول مرة)</button>
+      </div>
+
+      <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">اسم المستخدم أو البريد الإلكتروني (User / Email)</label>
+          <input id="authEmail" type="text" required placeholder="اسم المستخدم" autocomplete="username" class="input-dark text-left" dir="ltr" />
+        </div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">كلمة المرور (Password)</label>
+          <input id="authPassword" type="password" required placeholder="••••••••" autocomplete="current-password" class="input-dark text-left" dir="ltr" />
+        </div>
+        <div id="registerExtra" class="hidden space-y-3 pt-1">
+          <div class="card-inner p-3 text-xs text-gray-300 space-y-2">
+            <span class="font-bold text-emerald-400">ربط هذا الجهاز بقاعدة بيانات الشركة:</span>
+            <p class="text-[11px] text-gray-400 leading-relaxed">الصق رابط قاعدة البيانات السحابية (يعطيه لك المدير) ليرى هذا الجهاز نفس البيانات والحسابات. تُنفَّذ مرة واحدة فقط، ثم سجّل الدخول بحسابك.</p>
+            <textarea id="firebaseConfigInput" rows="3" placeholder="https://your-project-default-rtdb.firebaseio.com" class="input-dark text-[11px] text-left font-mono" dir="ltr"></textarea>
+          </div>
+        </div>
+        <div id="authError" class="hidden text-xs text-red-400 bg-red-950/40 border border-red-800/50 rounded-lg p-2.5"></div>
+        <button type="submit" id="authSubmitBtn" class="btn-green w-full py-3 text-base">دخول النظام</button>
+      </form>
+
+      <div class="mt-5 pt-4 border-t border-[#2b2f2d]"><button type="button" onclick="triggerInstallApp()" class="btn-dark w-full py-2.5 text-xs font-bold text-emerald-400">📲 تثبيت التطبيق على هذا الجهاز</button></div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="appShell" class="hidden flex-1 flex flex-col">
+    <!-- TOP BAR -->
+    <header class="no-print sticky top-0 z-30 bg-[#0f1110]/95 backdrop-blur border-b border-[#242826] px-4 py-3">
+      <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand Card -->
+        <div class="flex items-center gap-3 bg-[#181a19] border border-[#2b2f2d] rounded-2xl px-4 py-2">
+          <div>
+            <div class="text-base sm:text-lg font-extrabold text-white leading-tight">start chem</div>
+            <div class="text-[11px] font-bold tracking-wider text-emerald-400">START CHEM</div>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 3h6M10 3v5.5L4.5 18A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-3L14 8.5V3" />
+              <polygon points="12 12 13.1 14.2 15.5 14.5 13.7 16.2 14.2 18.5 12 17.4 9.8 18.5 10.3 16.2 8.5 14.5 10.9 14.2 12 12" fill="#facc15" stroke="none"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Menu & User Controls -->
+        <div class="flex items-center gap-2">
+          <div id="syncBadge" class="hidden sm:flex items-center gap-1.5 text-xs bg-[#181a19] border border-[#2b2f2d] px-3 py-2 rounded-xl text-gray-300">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="syncStatusText">متصل • محفوظ تلقائياً</span>
+          </div>
+                    <button id="installAppBtn" onclick="triggerInstallApp()" class="hidden btn-green px-3.5 py-2.5 text-xs flex items-center gap-1.5" title="تثبيت التطبيق على الجهاز">
+            <span>📲</span>
+            <span>تثبيت التطبيق</span>
+          </button>
+          <button onclick="toggleDrawer()" class="btn-dark px-4 py-2.5 flex items-center gap-2 font-bold text-sm">
+            <span>☰</span>
+            <span>القائمة</span>
+          </button>
+          <button onclick="logout()" class="btn-dark px-3 py-2.5 text-xs text-red-400 hover:text-red-300" title="تسجيل الخروج">خروج</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- NAVIGATION DRAWER -->
+    <div id="navDrawer" class="no-print fixed inset-0 z-50 hidden">
+      <div class="fixed inset-0 bg-black/70" onclick="toggleDrawer()"></div>
+      <aside class="relative w-72 max-w-[85vw] h-full bg-[#151716] border-l border-[#2b2f2d] p-4 flex flex-col justify-between overflow-y-auto">
+        <div>
+          <div class="flex items-center justify-between pb-4 mb-4 border-b border-[#2b2f2d]">
+            <div>
+              <div class="font-bold text-white text-sm" id="drawerUserName">مدير النظام</div>
+              <div class="text-[11px] text-emerald-400" id="drawerUserEmail">admin@startchem.com</div>
+            </div>
+            <button onclick="toggleDrawer()" class="btn-dark px-2.5 py-1 text-sm">✕</button>
+          </div>
+          <nav class="space-y-1.5" id="navLinks">
+            <button data-view="dashboard" onclick="navigate('dashboard')" class="nav-item active w-full text-right px-3.5 py-2.5 rounded-xl border border-transparent flex items-center justify-between font-bold text-sm">
+              <span>📊 لوحة التحكم والتنبيهات</span>
+            </button>
+            <button data-view="inventory" onclick="navigate('inventory')" class="nav-item w-full text-right px-3.5 py-2.5 rounded-xl border border-transparent flex items-center justify-between font-bold text-sm">
+              <span>📦 الأصناف والمخازن</span>
+              <span id="navItemsCount" class="text-xs bg-[#232725] px-2 py-0.5 rounded-full text-gray-300">0</span>
+            </button>
+            <button data-view="sales" onclick="navigate('sales')" class="nav-item w-full text-right px-3.5 py-2.5 rounded-xl border border-transparent flex items-center justify-between font-bold text-sm">
+              <span>🧾 المبيعات وأذون الصرف</span>
+            </button>
+            <button data-view="purchases" onclick="navigate('purchases')" class="nav-item w-full text-right px-3.5 py-2.5 rounded-xl border border-transparent flex items-center justify-between font-bold text-sm">
+              <span>🚚 المشتريات والاستلام</span>
+            </button>
+            <button data-view="customers" onclick="navigate('customers')" class="nav-item w-full text-right px-3.5 py-2.5 rounded-xl border border-transparent flex items-center justify-between font-bold text-sm">
+              <span>👥 العملاء والمديونيات</span>
+            </button>
+            <button data-view="suppliers" onclick="navigate('suppliers')" class="nav-item w-full text-right px-3.5 py-2.5 rounded-xl border border-transparent flex items-center justify-between font-bold text-sm">
+              <span>🏭 الموردين والحسابات</span>
+            </button>
+            <button data-view="treasury" onclick="navigate('treasury')" class="nav-item w-full text-right px-3.5 py-2.5 rounded-xl border border-transparent flex items-center justify-between font-bold text-sm">
+              <span>💰 الخزينة والمصروفات</span>
+            </button>
+            <button data-view="users" onclick="navigate('users')" class="nav-item w-full text-right px-3.5 py-2.5 rounded-xl border border-transparent flex items-center justify-between font-bold text-sm">
+              <span>🔐 المستخدمون والسحابة</span>
+            </button>
+          </nav>
+        </div>
+
+        <div class="pt-4 mt-4 border-t border-[#2b2f2d] space-y-2">
+                    <button onclick="openChangePasswordModal()" class="btn-dark w-full py-2 text-xs font-bold">🔑 تغيير كلمة المرور</button>
+          <button onclick="openInstallGuideModal()" class="btn-dark w-full py-2 text-xs font-bold text-emerald-400">📲 طريقة تثبيت التطبيق (موبايل / كمبيوتر)</button>
+          <button data-admin-only="1" onclick="exportBackupJSON()" class="btn-dark w-full py-2 text-xs font-bold">⬇️ تصدير نسخة احتياطية (JSON)</button>
+          <label data-admin-only="1" class="btn-dark w-full py-2 text-xs font-bold flex items-center justify-center cursor-pointer">
+            ⬆️ استعادة نسخة احتياطية
+            <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+          </label>
+        </div>
+      </aside>
+    </div>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+      <!-- VIEW 1: DASHBOARD -->
+      <section id="view-dashboard" class="space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h1 class="text-3xl font-extrabold text-white">لوحة التحكم</h1>
+          <div class="flex items-center gap-2">
+            <span class="btn-dark px-3.5 py-1.5 text-xs text-gray-300 flex items-center gap-1.5">
+              <span>🔔</span>
+              <span id="appointmentsBadge">لا مواعيد اليوم</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Warehouse Selector Bar -->
+        <div class="card px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <select id="warehouseFilter" onchange="renderDashboard()" class="bg-transparent text-sm sm:text-base font-bold text-gray-200 outline-none cursor-pointer">
+              <option value="ALL" class="bg-[#181a19]">المركز الرئيسي — نظام المستودعات المتعددة</option>
+              <option value="المركز الرئيسي" class="bg-[#181a19]">المركز الرئيسي (شارع الجيش)</option>
+              <option value="مخزن العبور" class="bg-[#181a19]">مخزن العبور</option>
+              <option value="مخزن 6 أكتوبر" class="bg-[#181a19]">مخزن 6 أكتوبر</option>
+            </select>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="openQuickInvoiceModal()" class="btn-green px-3.5 py-1.5 text-xs">+ فاتورة بيع جديدة</button>
+            <button onclick="navigate('inventory')" class="btn-dark px-3.5 py-1.5 text-xs">+ إضافة / استيراد أصناف</button>
+          </div>
+        </div>
+
+        <!-- Alerts Box -->
+        <div class="card p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <h2 class="text-lg sm:text-xl font-extrabold text-white">تنبيهات تحتاج انتباهك</h2>
+              <span id="alertsTotalCount" class="w-6 h-6 rounded-full bg-red-500/20 border border-red-500/40 text-red-400 text-xs font-extrabold flex items-center justify-center">0</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="renderDashboard()" class="btn-dark p-2 text-gray-300" title="تحديث">🔄</button>
+              <button onclick="toggleAlertsCollapse()" id="collapseAlertsBtn" class="btn-dark px-2.5 py-1.5 text-xs text-gray-300">⌃</button>
+            </div>
+          </div>
+
+          <div id="alertsListContainer" class="space-y-3">
+            <!-- Dynamic Alerts Rendered Here -->
+          </div>
+        </div>
+
+        <!-- KPI Summary Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="card p-4">
+            <div class="text-xs text-gray-400">إجمالي الأصناف المسجلة</div>
+            <div id="kpiItems" class="text-2xl font-extrabold text-white mt-1">0</div>
+            <div class="text-[11px] text-emerald-400 mt-1">قائمة أسعار أبريل 2026</div>
+          </div>
+          <div class="card p-4">
+            <div class="text-xs text-gray-400">إجمالي مديونيات العملاء</div>
+            <div id="kpiReceivables" class="text-2xl font-extrabold text-amber-400 mt-1">0 ج.</div>
+            <div class="text-[11px] text-gray-400 mt-1">مستحقات بالآجل</div>
+          </div>
+          <div class="card p-4">
+            <div class="text-xs text-gray-400">مبيعات الشهر الحالي</div>
+            <div id="kpiSales" class="text-2xl font-extrabold text-emerald-400 mt-1">0 ج.</div>
+            <div class="text-[11px] text-gray-400 mt-1">فواتير معتمدة ومعلقة</div>
+          </div>
+          <div class="card p-4">
+            <div class="text-xs text-gray-400">رصيد الخزينة</div>
+            <div id="kpiTreasury" class="text-2xl font-extrabold text-white mt-1">0 ج.</div>
+            <div class="text-[11px] text-gray-400 mt-1">صافي النقدية</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: INVENTORY -->
+      <section id="view-inventory" class="hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl font-extrabold text-white">الأصناف والمخازن المتعددة</h1>
+            <p class="text-xs text-gray-400 mt-0.5">إدارة الخامات والزيوت العطرية والكيماويات والأسعار وحد الطلب</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <label class="btn-dark px-3.5 py-2 text-xs font-bold cursor-pointer flex items-center gap-1.5">
+              <span>📊 استيراد Excel / CSV</span>
+              <input type="file" accept=".xlsx,.xls,.csv" onchange="handleExcelImport(event)" class="hidden" />
+            </label>
+            <button onclick="openAddItemModal()" class="btn-green px-4 py-2 text-xs">+ صنف جديد</button>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="card p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <input id="invSearch" oninput="renderInventory()" type="text" placeholder="ابحث بالكود أو اسم الصنف..." class="input-dark text-sm" />
+          <select id="invWarehouse" onchange="renderInventory()" class="input-dark text-sm">
+            <option value="ALL">كل المخازن</option>
+            <option value="المركز الرئيسي">المركز الرئيسي</option>
+            <option value="مخزن العبور">مخزن العبور</option>
+            <option value="مخزن 6 أكتوبر">مخزن 6 أكتوبر</option>
+          </select>
+          <select id="invStatus" onchange="renderInventory()" class="input-dark text-sm">
+            <option value="ALL">كل الحالات</option>
+            <option value="LOW">تحت حد الطلب فقط ⚠️</option>
+            <option value="OK">متوفر بالمخزن ✅</option>
+          </select>
+        </div>
+
+        <!-- Items Table -->
+        <div class="card overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-right text-sm">
+              <thead class="bg-[#141615] text-gray-400 text-xs border-b border-[#2b2f2d]">
+                <tr>
+                  <th class="py-3 px-4">الكود</th>
+                  <th class="py-3 px-4">اسم الصنف / الوصف</th>
+                  <th class="py-3 px-4">المخزن</th>
+                  <th class="py-3 px-4">السعر (ج.)</th>
+                  <th class="py-3 px-4">الرصيد</th>
+                  <th class="py-3 px-4">حد الطلب</th>
+                  <th class="py-3 px-4">إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="inventoryTableBody" class="divide-y divide-[#252927]"></tbody>
+            </table>
+          </div>
+          <div class="p-3 bg-[#141615] border-t border-[#2b2f2d] flex items-center justify-between text-xs text-gray-400">
+            <span id="invShowingInfo">عرض 0 صنف</span>
+            <div class="flex gap-2">
+              <button onclick="changeInvPage(-1)" class="btn-dark px-3 py-1">السابق</button>
+              <button onclick="changeInvPage(1)" class="btn-dark px-3 py-1">التالي</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: SALES & DISPATCH -->
+      <section id="view-sales" class="hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl font-extrabold text-white">المبيعات وأذون الصرف</h1>
+            <p class="text-xs text-gray-400 mt-0.5">متابعة الفواتير المعتمدة والفواتير المعلقة بانتظار إذن الصرف</p>
+          </div>
+          <button onclick="openQuickInvoiceModal()" class="btn-green px-4 py-2 text-xs">+ إنشاء فاتورة بيع</button>
+        </div>
+
+        <div class="card p-3 flex flex-wrap gap-2">
+          <button onclick="setSalesFilter('ALL')" id="sf-ALL" class="btn-dark px-3 py-1.5 text-xs font-bold border-emerald-500 text-emerald-400">الكل</button>
+          <button onclick="setSalesFilter('PENDING')" id="sf-PENDING" class="btn-dark px-3 py-1.5 text-xs font-bold">معلقة بدون إذن صرف ⚠️</button>
+          <button onclick="setSalesFilter('DISPATCHED')" id="sf-DISPATCHED" class="btn-dark px-3 py-1.5 text-xs font-bold">تم الصرف والخصم ✅</button>
+        </div>
+
+        <div class="card overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-right text-sm">
+              <thead class="bg-[#141615] text-gray-400 text-xs border-b border-[#2b2f2d]">
+                <tr>
+                  <th class="py-3 px-4">رقم الفاتورة</th>
+                  <th class="py-3 px-4">العميل</th>
+                  <th class="py-3 px-4">التاريخ</th>
+                  <th class="py-3 px-4">الإجمالي</th>
+                  <th class="py-3 px-4">حالة الصرف</th>
+                  <th class="py-3 px-4">إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="salesTableBody" class="divide-y divide-[#252927]"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: PURCHASES -->
+      <section id="view-purchases" class="hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl font-extrabold text-white">المشتريات وأوامر التوريد</h1>
+            <p class="text-xs text-gray-400 mt-0.5">إضافة فواتير الشراء وتغذية أرصدة المخازن تلقائياً</p>
+          </div>
+          <button onclick="openPurchaseModal()" class="btn-green px-4 py-2 text-xs">+ فاتورة شراء / إضافة للمخزن</button>
+        </div>
+
+        <div class="card overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-right text-sm">
+              <thead class="bg-[#141615] text-gray-400 text-xs border-b border-[#2b2f2d]">
+                <tr>
+                  <th class="py-3 px-4">رقم الإذن</th>
+                  <th class="py-3 px-4">المورد</th>
+                  <th class="py-3 px-4">الصنف</th>
+                  <th class="py-3 px-4">الكمية</th>
+                  <th class="py-3 px-4">الإجمالي</th>
+                  <th class="py-3 px-4">التاريخ</th>
+                </tr>
+              </thead>
+              <tbody id="purchasesTableBody" class="divide-y divide-[#252927]"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: CUSTOMERS -->
+      <section id="view-customers" class="hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl font-extrabold text-white">العملاء والمديونيات</h1>
+            <p class="text-xs text-gray-400 mt-0.5">متابعة أرصدة العملاء، المتأخرات أكثر من 60 يوم، وتسجيل التحصيل</p>
+          </div>
+          <button onclick="openCustomerModal()" class="btn-green px-4 py-2 text-xs">+ عميل جديد</button>
+        </div>
+
+        <div class="card overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-right text-sm">
+              <thead class="bg-[#141615] text-gray-400 text-xs border-b border-[#2b2f2d]">
+                <tr>
+                  <th class="py-3 px-4">اسم العميل</th>
+                  <th class="py-3 px-4">الهاتف</th>
+                  <th class="py-3 px-4">المديونية الحالية</th>
+                  <th class="py-3 px-4">أيام التأخير</th>
+                  <th class="py-3 px-4">إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="customersTableBody" class="divide-y divide-[#252927]"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: SUPPLIERS -->
+      <section id="view-suppliers" class="hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl font-extrabold text-white">الموردين والحسابات</h1>
+            <p class="text-xs text-gray-400 mt-0.5">إدارة شركات التوريد والمستحقات المالية</p>
+          </div>
+          <button onclick="openSupplierModal()" class="btn-green px-4 py-2 text-xs">+ مورد جديد</button>
+        </div>
+
+        <div class="card overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-right text-sm">
+              <thead class="bg-[#141615] text-gray-400 text-xs border-b border-[#2b2f2d]">
+                <tr>
+                  <th class="py-3 px-4">اسم المورد</th>
+                  <th class="py-3 px-4">التخصص</th>
+                  <th class="py-3 px-4">الهاتف</th>
+                  <th class="py-3 px-4">الرصيد المستحق له</th>
+                  <th class="py-3 px-4">إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="suppliersTableBody" class="divide-y divide-[#252927]"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: TREASURY -->
+      <section id="view-treasury" class="hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl font-extrabold text-white">الخزينة والمصروفات</h1>
+            <p class="text-xs text-gray-400 mt-0.5">سجل المقبوضات والمدفوعات والمصروفات التشغيلية</p>
+          </div>
+          <button onclick="openTreasuryModal()" class="btn-green px-4 py-2 text-xs">+ حركة خزينة (قبض / صرف)</button>
+        </div>
+
+        <div class="card overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-right text-sm">
+              <thead class="bg-[#141615] text-gray-400 text-xs border-b border-[#2b2f2d]">
+                <tr>
+                  <th class="py-3 px-4">التاريخ</th>
+                  <th class="py-3 px-4">البيان</th>
+                  <th class="py-3 px-4">النوع</th>
+                  <th class="py-3 px-4">المبلغ (ج.)</th>
+                </tr>
+              </thead>
+              <tbody id="treasuryTableBody" class="divide-y divide-[#252927]"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 8: USERS & CLOUD -->
+      <section id="view-users" class="hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl font-extrabold text-white">المستخدمون والصلاحيات والمزامنة السحابية</h1>
+            <p class="text-xs text-gray-400 mt-0.5">إضافة حسابات الموظفين وتكوين الربط السحابي بين الأجهزة</p>
+          </div>
+          <button onclick="openUserModal()" class="btn-green px-4 py-2 text-xs">+ إضافة مستخدم جديد</button>
+        </div>
+
+        <div class="card p-5 space-y-3">
+          <h2 class="text-base font-bold text-emerald-400">حسابات الدخول المصرح لها</h2>
+          <div id="usersListContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+
+        <div class="card p-5 space-y-3">
+          <h2 class="text-base font-bold text-white">ربط قاعدة بيانات سحابية (Firebase Realtime Database)</h2>
+          <p class="text-xs text-gray-400 leading-relaxed">
+            لفتح نفس البيانات من أي موبايل أو كمبيوتر في نفس اللحظة، أنشئ مشروعاً مجانياً على Firebase Realtime Database والصق رابط القاعدة هنا (مثال: <code class="text-emerald-400" dir="ltr">https://your-project-default-rtdb.firebaseio.com</code>):
+          </p>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="cloudDbUrlInput" type="url" placeholder="https://your-project-default-rtdb.firebaseio.com" class="input-dark text-left text-xs" dir="ltr" />
+            <button onclick="saveCloudUrl()" class="btn-green px-5 py-2.5 text-xs shrink-0">حفظ ومزامنة الآن</button>
+          </div>
+          <div id="cloudUrlStatus" class="text-xs text-gray-400"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- UNIVERSAL MODAL -->
+  <div id="modalBackdrop" class="no-print fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/75">
+    <div class="card w-full max-w-lg p-5 max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between border-b border-[#2b2f2d] pb-3">
+        <h3 id="modalTitle" class="text-lg font-extrabold text-white">عنوان النافذة</h3>
+        <button onclick="closeModal()" class="btn-dark px-2.5 py-1 text-xs">✕</button>
+      </div>
+      <div id="modalBody" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- PRINTABLE INVOICE CONTAINER -->
+  <div id="printArea" class="hidden print-only p-8 bg-white text-black"></div>
+
+  <script>
+    // EMBEDDED REAL PRICE LIST FROM EXCEL (1,157 ITEMS)
+    const INITIAL_EXCEL_ITEMS = [{"code":"500526","name":"212 FRAG. FOR MEN 2725","price":627.0},{"code":"510224","name":"212 FRAG. HAIR GEL 510224","price":713.0},{"code":"400000","name":"212 FRAG.M BH","price":3570.0},{"code":"505866","name":"212 MEN FRAG. (G) 505866","price":2162.0},{"code":"510595","name":"ABEER AL ZOHOR FRAG. 510595","price":987.0},{"code":"509543","name":"ABEER EL ZOHOUR BASE FRAG. 509543","price":2410.0},{"code":"511131","name":"ABEER ELZOHOR FRAG. AF OPK 511131","price":690.0},{"code":"509803","name":"ACQUA BLUE HW FRAG.509803","price":242.0},{"code":"508409","name":"ACQUA DI GIO FRAG. FOR MEN (G) 508409","price":1580.0},{"code":"500604","name":"ACQUA DI GIO FRAG. FOR MEN 2725","price":643.0},{"code":"500670","name":"ACQUA DI GIO FRAG. FOR MEN 3735","price":742.0},{"code":"511211","name":"ACQUA FRAG. APC 511211","price":863.0},{"code":"505755","name":"ACTION FRAG. (G) 505755","price":805.0},{"code":"504193","name":"ADIDAS FORCE DIRECTION FRAG. 504193","price":1857.0},{"code":"512466","name":"Afnan 9pm Frag.","price":1200.0},{"code":"512063","name":"AHLAM FRAG.512063","price":920.0},{"code":"512464","name":"Alexandria II Frag.","price":8200.0},{"code":"512490","name":"Alexandria II Frag. (G)","price":4230.0},{"code":"512019","name":"ALFARES ALAWAL FRAG. 512019","price":825.0},{"code":"503382","name":"ALFAZAHER FRAG. 333 P","price":285.0},{"code":"512015","name":"ALKANAS FRAG. 512015","price":560.0},{"code":"508266","name":"ALMOND & COCONUT FRAG.","price":518.0},{"code":"505985","name":"ALMOND FRAG. SOAP (G)","price":587.0},{"code":"504008","name":"Almond Oil NS Frag","price":780.0},{"code":"501911","name":"ALOE VERA FIANCEE FRAG.","price":1093.0},{"code":"510153","name":"ALOE VERA FRAG.  T 510153","price":794.0},{"code":"511579","name":"ALOE VERA FRAG. 511579","price":1426.0},{"code":"512156","name":"ALOE VERA FRAG. 512156","price":1058.0},{"code":"400557","name":"ALOE VERA FRAG. SOAP BH","price":1990.0},{"code":"505664","name":"AMARIGE FRAG. (G) 505664","price":1217.0},{"code":"500764","name":"AMARIGE FRAG. 1","price":1435.0},{"code":"400003","name":"AMARIGE FRAG. 2 BH","price":1991.0},{"code":"500800","name":"AMARIGE FRAG. 2725","price":598.0},{"code":"500631","name":"AMARIGE FRAG. 3735","price":807.0},{"code":"505998","name":"AMAROUGE LEX SUPER 505998","price":565.0},{"code":"511442","name":"AMBER &TONKA FRAG. 511442","price":1685.0},{"code":"500093","name":"AMBER INDIA FRAG. 222","price":128.0},{"code":"500594","name":"AMBER INDIA FRAG. 2725","price":798.0},{"code":"500707","name":"AMBER INDIA FRAG. 3735","price":1189.0},{"code":"506079","name":"AMBER INDIA LEX SUPER 506079","price":1464.0},{"code":"506782","name":"AMBER ROMANCE VIC.SECRET (G) 506782","price":1066.0},{"code":"506774","name":"AMBER ROMANCE VIC.SECRET 506774 AM","price":1794.0},{"code":"503169","name":"ANA WEL SHOQ FRAG. 2725","price":650.0},{"code":"500703","name":"ANGEL FRAG. FOR WOMEN 3735","price":1191.0},{"code":"502321","name":"ANGEL SHAMPOO FRAG. 502321","price":640.0},{"code":"505064","name":"ANGEL SHAMPOO XTRA FRAG. 505064","price":1162.0},{"code":"511887","name":"ANGELLA FRAG.511887","price":1477.0},{"code":"510735","name":"ANTI BACTERIAL LEMON FRAG. 510735","price":863.0},{"code":"511104","name":"APPLE BLOSSOM FRAG. 511104","price":1173.0},{"code":"512158","name":"APPLE BLOSSOM FRAG. 512158","price":978.0},{"code":"504279","name":"APPLE CINNAMON AIR FRAG. 504279","price":945.0},{"code":"500434","name":"APPLE FRAG. 2725","price":553.0},{"code":"400010","name":"APPLE FRAG. 91170 BH","price":1053.0},{"code":"500057","name":"APPLE FRAG. FOR L.DET. 222","price":104.0},{"code":"510618","name":"APPLE GREEN  FRAG. 510618","price":634.0},{"code":"509646","name":"Apple Green Dw Frag","price":600.0},{"code":"510614","name":"APPLE GREEN EXTRA FRAG. 510614","price":913.0},{"code":"505676","name":"APPLE GREEN FRAG. (G) 505676","price":610.0},{"code":"510003","name":"APPLE GREEN FRAG. BH 510003","price":790.0},{"code":"500802","name":"APPLE GREEN FRAG. FOR SOAP 114 D","price":818.0},{"code":"510097","name":"APPLE GREEN FRAG. FOR SOAP 510097","price":460.0},{"code":"502283","name":"APPLE GREEN FRAG. W.S 502283","price":235.0},{"code":"505585","name":"APPLE GREEN FRAG.LEX SUPER 505585","price":380.0},{"code":"512413","name":"APPLE MINT APC FRAG. 512413","price":570.0},{"code":"509236","name":"APPLE RED FDL FRAG. 509236","price":748.0},{"code":"511344","name":"APPLE RED FRAG. 511344","price":598.0},{"code":"400014","name":"APPLE RED FRAG. BH","price":1209.0},{"code":"500553","name":"APRICOT FRAG. 2725","price":598.0},{"code":"505876","name":"AQUA DG FRAG. (G) 505876","price":1213.0},{"code":"509844","name":"AQUA DG SHOWER GEL FRAG.509844","price":558.0},{"code":"504870","name":"AQUA FRAG. LEX 504870","price":101.0},{"code":"505047","name":"AQUA FRESH FRAG. 505047","price":748.0},{"code":"511742","name":"ARAB PRINCESS FRAG. (G) 511742","price":2062.0},{"code":"511741","name":"ARAB PRINCESS FRAG. BASE 511741","price":3948.0},{"code":"509396","name":"ARABESQUE AF OPK FRAG. 509396","price":941.0},{"code":"511355","name":"ARABESQUE FRAG. (G) 511355","price":1387.0},{"code":"511145","name":"ARGAN & MACADIMIA FRAG.","price":575.0},{"code":"511133","name":"ARGAN & MACADIMIA FRAG. 511133","price":995.0},{"code":"512244","name":"ARGAN FRAG.","price":863.0},{"code":"511578","name":"ARIEL AZUR FRAG. 511578","price":1058.0},{"code":"509848","name":"ARIEL BIOLAUNDRY FRAG. 509848","price":1098.0},{"code":"511712","name":"ARIEL BIOLAUNDRY FRAG. 511712","price":598.0},{"code":"500508","name":"ARIEL FRAG. 2725","price":657.0},{"code":"507155","name":"ARMANI CODE COLONIA M. FRAG. (G) 507155","price":1300.0},{"code":"512159","name":"AROMATIC SPICE FRAG. 512159","price":1139.0},{"code":"509667","name":"AURA AF  WHITE FRAMB. FRAG. 509667","price":961.0},{"code":"511065","name":"AVOCADO MINT FRAG.","price":863.0},{"code":"510233","name":"AVOCADO SHOWER FRAG. 510233","price":890.0},{"code":"503450","name":"AXE CHOCOLATE FRAG. 503450","price":1596.0},{"code":"510365","name":"AZZARO WANTED FRAG. 510365","price":3141.0},{"code":"505591","name":"BABY POWDER FRAG. (S) 505591","price":770.0},{"code":"500543","name":"BABY POWDER FRAG. JJ 2725","price":669.0},{"code":"400023","name":"BABY POWDER FRAG. JJ BH","price":1960.0},{"code":"510302","name":"BABY SHARK FRAG. 510302","price":679.0},{"code":"509355","name":"BACCARAT ROUGE 540 FRAG. 509355","price":2960.0},{"code":"511983","name":"BACCARAT ROUGE FRAG.(KN) 511983","price":2156.0},{"code":"512251","name":"BACCARAT ROUGE FRAG.(KN)COLORLESS","price":2498.0},{"code":"511975","name":"Baccarat Rouge Frag.Ne2","price":2320.0},{"code":"512381","name":"BACCRAT ROUGE FRAG. (S) 512381","price":978.0},{"code":"510178","name":"BACCRAT ROUGE FRAG. 510178","price":4393.0},{"code":"510206","name":"BACCRAT ROUGE FRAG. G 510206","price":2139.0},{"code":"509545","name":"BAHAGA AF FRAG. LEX SUPER 509545","price":442.0},{"code":"509105","name":"BAHGA FRAG. 509105","price":1540.0},{"code":"510016","name":"BAHGA FRAG. 510016","price":900.0},{"code":"509955","name":"BAHGA FRAG. AF OPK 509955","price":906.0},{"code":"500050","name":"BANANA FRAG. 5 W.S","price":138.0},{"code":"400027","name":"BANANA FRAG. 9122 BH","price":755.0},{"code":"512014","name":"BASBA SABAYA FRAG.512014","price":570.0},{"code":"512409","name":"BEACH PARADISE FRAG. 512409","price":1064.0},{"code":"505149","name":"BEAUTIFUL LIFE 505149","price":3532.0},{"code":"505152","name":"BEAUTIFUL LIFE SUMMER FRAG. 505152","price":2009.0},{"code":"512338","name":"Berry Ice Frag.","price":1280.0},{"code":"511961","name":"BLACK ICE BASE FRAG. 511961","price":1748.0},{"code":"510440","name":"BLACK ICE FRAG. (G) 510440","price":1334.0},{"code":"510409","name":"BLACK ICE FRAG. 510409","price":2461.0},{"code":"511847","name":"BLACK ICE FRAG. AF 511847","price":1661.0},{"code":"511258","name":"BLACK OLIVE FRAG. SOAP","price":805.0},{"code":"506081","name":"BLACK OLIVES  506081","price":4085.0},{"code":"512256","name":"BLACK OPIUM W.COLORLESS","price":4911.0},{"code":"506681","name":"BLACK OPIUM YSL W. FRAG. (G) 506681","price":2433.0},{"code":"506998","name":"BLACK OPIUM YSL W. FRAG. (S) 506998","price":1390.0},{"code":"506673","name":"BLACK OPIUM YSL W.506673","price":4528.0},{"code":"506662","name":"BLACK ORCHID TOM FORD 506662","price":7868.0},{"code":"508779","name":"BLACK RAADOXX SH FRAG.508779","price":1688.0},{"code":"510756","name":"BLACK STONE AF FRAG. 510756","price":1011.0},{"code":"509106","name":"BLACK XS LEXCES FRAG. 509106","price":2016.0},{"code":"507498","name":"BLACK XS LEXCES M. FRAG. (S) 507498","price":943.0},{"code":"505681","name":"BLACK XS LEXCES M. FRAG.(G)505681","price":1539.0},{"code":"503540","name":"BLACK XS LEXCES MEN FRAG. 503540","price":2813.0},{"code":"507989","name":"BLACKBERRY FRAG. (G) 507989","price":757.0},{"code":"510027","name":"BLACKBERRY FRAG. 510027","price":547.0},{"code":"507874","name":"BLACKBERRY FRAG. BASE 507874","price":1185.0},{"code":"507875","name":"BLACKBERRY FRAG. LEX SUPER 507875","price":369.0},{"code":"511312","name":"BLEU CHANEL FRAG. 511312","price":1787.0},{"code":"506581","name":"BLEU DE CHANEL FRAG. (G) 506581","price":2525.0},{"code":"508464","name":"BLUE BERRY ALASKA SH FRAG. 508464","price":889.0},{"code":"501225","name":"BLUE JEANS FRAG. NS","price":2770.0},{"code":"508982","name":"BLUEBERRY BASE FRAG. 508982","price":1651.0},{"code":"508983","name":"BLUEBERRY FRAG. (G)","price":1017.0},{"code":"509979","name":"BLUEBERRY FRAG. (S) 509979","price":575.0},{"code":"511313","name":"BLUEBERRY FRAG. 511313","price":966.0},{"code":"506236","name":"BOKHOR FRAG.(G) 506236","price":1800.0},{"code":"508273","name":"BOKHOR ROYALE FRAG. 508273","price":727.0},{"code":"507869","name":"BOMBSHELL V.SECRET 507869","price":2007.0},{"code":"507963","name":"BOMBSHELL V.SECRET FRAG.(G)507963","price":1196.0},{"code":"400032","name":"BOSS BOTTLE/HUGO BOSS.","price":2954.0},{"code":"509974","name":"BOUQUET ROSE FRAG.509974","price":1370.0},{"code":"510157","name":"BOUQUET ROSE FRAG.510157","price":1061.0},{"code":"511607","name":"BOUQUET ROSE FRAG.511607","price":558.0},{"code":"512146","name":"BRAZILLIAN MANGO & COCONUT FRAG.","price":1288.0},{"code":"511182","name":"BRIGHT CLEAN FRAG.(30855) 511182","price":1710.0},{"code":"507238","name":"BRIGHT CRYSTAL VERSACE W.FRAG.507238","price":2542.0},{"code":"508644","name":"BUBBLE GUM (222) WS 508644","price":166.0},{"code":"506102","name":"BUBBLE GUM AF FRAG.506102","price":844.0},{"code":"508161","name":"BUBBLE GUM AF LEX SUPER 508161","price":453.0},{"code":"508154","name":"BUBBLE GUM AIR FRESHNER FRAG. (S) 508154","price":478.0},{"code":"507878","name":"BUBBLE GUM AIRFRESHNERFRAG.(G)507878","price":627.0},{"code":"509957","name":"BUBBLE GUM FRAG. AF OPK 509957","price":430.0},{"code":"511747","name":"BUBBLE GUM FRAG.511747","price":748.0},{"code":"508244","name":"BUBBLE GUM FRAG.NS 508244","price":1432.0},{"code":"509703","name":"BUBBLE GUM SHARM OS FRAG. 509703","price":726.0},{"code":"511464","name":"BUCCI FRAG. 511464","price":1585.0},{"code":"512121","name":"BURBERRY HER FRAG. 512121","price":1725.0},{"code":"511951","name":"BURBERRY HER W. FRAG. (S)","price":1520.0},{"code":"400037","name":"BURBERRY WEEKEND FRAG. FOR WOMEN BH","price":2103.0},{"code":"507232","name":"BVLGARI JASMIN NOIR FRAG.507232","price":3302.0},{"code":"511538","name":"BY GIVENCHY AF FRAG. 511538","price":779.0},{"code":"504183","name":"BY GIVENCHY FRAG. 504183","price":2191.0},{"code":"506383","name":"CABOTINE HAIR CARE FRAG. (G) 506383","price":1035.0},{"code":"510398","name":"CAMAY CHIC (P) FRAG. 510398","price":879.0},{"code":"500152","name":"CAMAY FRAG. FOR L.DET. 222","price":147.0},{"code":"510396","name":"CAMAY WHITE (P) FRAG. 510396","price":712.0},{"code":"511155","name":"CAMAY WHITE (P) FRAG.511155","price":730.0},{"code":"505674","name":"CAMAY WHITE FRAG. (G) 505674","price":677.0},{"code":"500511","name":"CAMAY WHITE FRAG. 2725","price":644.0},{"code":"510395","name":"CAMAY WHITE FRAG. 510395","price":920.0},{"code":"400042","name":"CAMAY WHITE FRAG. 9116 BH","price":991.0},{"code":"510151","name":"CAMOMILE FRAG. BH 510151","price":696.0},{"code":"506776","name":"CAN CAN PARIS HILTON W. NS 506776","price":1985.0},{"code":"506890","name":"CANTALOP FRAG. (G)","price":797.0},{"code":"507988","name":"CANTALOP FRAG. (S) 507988","price":572.0},{"code":"504462","name":"CANTALOP FRAG. NS 504462","price":1260.0},{"code":"512166","name":"CARESS FRAG. 512166","price":863.0},{"code":"511748","name":"CARESSES FRAG. ( A.FR) 511748","price":770.0},{"code":"512267","name":"CARIBBAN SPLASH FRAG. (G) 512267","price":790.0},{"code":"512467","name":"Carioca Crush Frag.","price":1130.0},{"code":"504610","name":"CAROLININA HERRERA WOMEN FRAG. 504610","price":1520.0},{"code":"506076","name":"CASSILA LEX SUPER 506076","price":508.0},{"code":"505900","name":"CASSILIA FRAG. (G) 505900","price":1093.0},{"code":"509282","name":"CASSILIA FRAG. (XG) 509282","price":1317.0},{"code":"500471","name":"CASSILIA FRAG. 2725","price":511.0},{"code":"509774","name":"CASSILIA FRAG. 2725 (509774)","price":518.0},{"code":"500565","name":"CASSILIA FRAG. 3735","price":585.0},{"code":"400048","name":"CASSILIA FRAG. BH","price":1819.0},{"code":"501229","name":"CASSILIA FRAG. NS","price":1863.0},{"code":"509990","name":"CASSILIA FRAG. SG 509990","price":1173.0},{"code":"508513","name":"CASSILIA GF FRAG. 508513","price":1270.0},{"code":"508191","name":"CERRUTI FRAG. (S) 508191","price":1588.0},{"code":"508863","name":"CHANCE CHANEL FRAG (S) 508863","price":1511.0},{"code":"501232","name":"CHANCE CHANEL FRAG. NS","price":3292.0},{"code":"506216","name":"CHANEL BLEU","price":5039.0},{"code":"506223","name":"CHANEL BLEU (G)506223","price":2621.0},{"code":"508864","name":"CHANEL BLEU FRAG. (S) 508864","price":1461.0},{"code":"511955","name":"CHANEL NO. 5 FRAG. ( G )","price":5543.0},{"code":"502042","name":"CHARISMA DIRECTION FRAG. 502042","price":3504.0},{"code":"502091","name":"CHARISMA DIRECTION FRAG. 502091","price":495.0},{"code":"510208","name":"CHARMING DREAMS FRAG. G 510208","price":2030.0},{"code":"507478","name":"CHEESE CAKE AROMA 507478","price":311.0},{"code":"506173","name":"CHERRY (CERISE) FRAG. (G) 506173","price":950.0},{"code":"510924","name":"CHERRY BLOSSOM B&B FRAG.(G) 510924","price":1279.0},{"code":"510828","name":"CHERRY BLOSSOM B&B FRAG.510828","price":2228.0},{"code":"508632","name":"CHOCOLATE BAMBO ACE 508632","price":925.0},{"code":"511536","name":"CHOCOLATE COFFEE FRAG. 511536","price":750.0},{"code":"503525","name":"CHOCOLATE MAGIC FRAG. 503525","price":430.0},{"code":"506300","name":"CIGAR GOLDEN DIRECTION FRAG. (G) 506300","price":1829.0},{"code":"504172","name":"CIGAR GOLDEN DIRECTION FRAG. 504172","price":4088.0},{"code":"510669","name":"CIGAR GOLDEN FRAG. (A.FR) 510669","price":2542.0},{"code":"509160","name":"CINNAMON 509160","price":541.0},{"code":"500875","name":"CINNAMON OIL NS","price":2088.0},{"code":"510402","name":"CITRO FRESH EXTRA FRAG.510402","price":1374.0},{"code":"509827","name":"CITRON CLASSIC HW FRAG.509827","price":345.0},{"code":"502094","name":"Citronella China Frag 5 K","price":470.0},{"code":"511082","name":"CITRONELLA FRAG. 511082","price":748.0},{"code":"511083","name":"CITRONELLA FRAG. 511083","price":770.0},{"code":"500770","name":"CITRONELLA OIL 23113","price":782.0},{"code":"509607","name":"CITRONELLA REP. FRAG. 509607","price":889.0},{"code":"504558","name":"CITRUS AQUA (WHITE) FRAG. 504558","price":782.0},{"code":"506437","name":"CITRUS LEMON FRAG. (G) 506437","price":779.0},{"code":"506125","name":"CITRUS LEMON LEX SUPER 506125","price":373.0},{"code":"505869","name":"CK ONE FRAG. (G) 505869","price":1673.0},{"code":"500607","name":"CK ONE FRAG. 2725","price":719.0},{"code":"500699","name":"CK ONE FRAG. 3735","price":930.0},{"code":"505530","name":"Coco Butter Extra Shampoo Frag..","price":1400.0},{"code":"506450","name":"COCO MADEMOISELLE ORG. (G) 506450","price":1067.0},{"code":"506999","name":"COCO MADEMOISELLE ORG. FRAG. (S) 506999","price":696.0},{"code":"506439","name":"COCO MADEMOISELLE ORG.506439","price":1888.0},{"code":"504156","name":"COCOABUTTER VASELINE DIR. FRAG. 504156","price":773.0},{"code":"505452","name":"COCOBUTTER VASELINE OS","price":828.0},{"code":"510259","name":"COCONUT &CARAMEL FRAG.510259","price":739.0},{"code":"507927","name":"COCONUT AROMA BASE 507927","price":1104.0},{"code":"500118","name":"COCONUT BADAWI FLAV. 3/2V","price":276.0},{"code":"512234","name":"COCONUT CREAM FRAG. 512234","price":460.0},{"code":"510391","name":"COCONUT FANTAZIA FRAG. 510391","price":721.0},{"code":"506312","name":"COCONUT FRAG. (G) 506312","price":964.0},{"code":"500103","name":"COCONUT FRAG. 222","price":160.0},{"code":"500459","name":"COCONUT FRAG. 2725","price":664.0},{"code":"510916","name":"COCONUT FRAG. 510916","price":825.0},{"code":"400076","name":"COCONUT FRAG. 94870 BHG","price":964.0},{"code":"511844","name":"COCONUT FRAG. AF 511844","price":1342.0},{"code":"507350","name":"COCONUT FRAG. LEX SUPER 507350","price":348.0},{"code":"501234","name":"COCONUT FRAG. NS","price":998.0},{"code":"511552","name":"COCONUT FRAG.COLORLESS 511552","price":1024.0},{"code":"509392","name":"COCONUT MANILA FRAG. 509392","price":940.0},{"code":"507943","name":"Coconut Oil Frag.","price":715.0},{"code":"508364","name":"Coconut SH Frag.","price":638.0},{"code":"509585","name":"COCONUT VANILLA  (BHP) FRAG. 509585","price":2092.0},{"code":"509660","name":"COCONUT VANILLA FRAG. (G) 509660","price":1212.0},{"code":"510915","name":"COCONUT VANILLA FRAG. 510915","price":920.0},{"code":"506074","name":"COFFEE AROMA BASE 506074","price":575.0},{"code":"510747","name":"COFFEE FRAG. 510747","price":3580.0},{"code":"512325","name":"COFFEE FRAG. AF","price":420.0},{"code":"512342","name":"COFFEE LATTE FRAG. 512342","price":500.0},{"code":"510852","name":"COMFORT FABRIC FRAG. 510852","price":1389.0},{"code":"511621","name":"COMFORT FABRIC FRAG. 511621","price":794.0},{"code":"509397","name":"COMFORT FASHION FRAG. 509397","price":1308.0},{"code":"400085","name":"COMFORT FRAG. DA BH","price":1771.0},{"code":"509624","name":"COMFORT FS FRAG. (G) 509624","price":651.0},{"code":"506441","name":"COMFORT POWDER FRAG. (G) 506441","price":789.0},{"code":"504670","name":"COMFORT POWDER FRAG. 504670","price":1557.0},{"code":"512344","name":"COOKIE FRAG.512344","price":550.0},{"code":"500642","name":"COOL WATER FOR MEN 3","price":897.0},{"code":"400086","name":"COOL WATER FRAG. FOR MEN 1 BH","price":2381.0},{"code":"500463","name":"COOL WATER FRAG. FOR MEN 2725","price":581.0},{"code":"500581","name":"COOL WATER FRAG. FOR WOMEN 2725","price":596.0},{"code":"500621","name":"COOL WATER FRAG. FOR WOMEN 3735","price":759.0},{"code":"400087","name":"COOL WATER FRAG. FOR WOMEN BH","price":2723.0},{"code":"505881","name":"COOL WATER MEN FRAG. (G) 505881","price":1397.0},{"code":"511228","name":"COTTON CANDY FRAG. DEO (A.FR)511228","price":1328.0},{"code":"511228","name":"COTTON CANDY FRAG.DEO A.FR","price":1110.0},{"code":"511198","name":"COZY BABY FRAG. 511198","price":552.0},{"code":"506002","name":"CRAZY LIFE LEX SUPER 506002","price":419.0},{"code":"505901","name":"CRAZY LOVE  FRAG. (G) 505901","price":918.0},{"code":"504615","name":"CRAZY LOVE (1) FRAG. 504615","price":1456.0},{"code":"507356","name":"CRAZY LOVE 3735 FRAG.","price":672.0},{"code":"503211","name":"CRAZY LOVE FRAG. 503211","price":529.0},{"code":"502985","name":"CRAZY LOVE FRAG.(2) 502985","price":1263.0},{"code":"510677","name":"CREAMY RICHNESS FRAG. 510677","price":385.0},{"code":"510436","name":"CREED AVENTUS FRAG. 510436","price":3731.0},{"code":"506744","name":"CREED BLACK FRAG. (G) 506744","price":2335.0},{"code":"509376","name":"CRYSTAL CLEAN WS  FRAG. 509376","price":696.0},{"code":"505736","name":"DABBNY FABRIC FRAG. 505736","price":865.0},{"code":"507428","name":"DABBNY FABRIC LEX SUPER 507428","price":335.0},{"code":"507455","name":"DABBNY FABRIC XTRA FRAG. 507455","price":468.0},{"code":"506004","name":"DAKAR LEX SUPER 506004","price":682.0},{"code":"511753","name":"DANSE D'AFRIC FRAG. 511753","price":1545.0},{"code":"512253","name":"DARK KISS B&B COLORLESS","price":2714.0},{"code":"510858","name":"DARK KISS FRAG. B&B (G) 510858","price":1540.0},{"code":"510819","name":"DARK KISS FRAG. B&B 510819","price":2788.0},{"code":"511081","name":"DARK KISS FRAG.(A.FR) G 511081","price":1493.0},{"code":"512347","name":"DARK VANILLA FRAG.512347","price":900.0},{"code":"509747","name":"DAY BREEZE FRAG. 509747","price":1277.0},{"code":"504563","name":"DETTOL FRAG.LEX SUPER 504563","price":338.0},{"code":"504390","name":"DIESEL BLACK FRAG. 504390","price":2118.0},{"code":"512020","name":"DIRHAM PINK FRAG.512020","price":570.0},{"code":"510771","name":"DOKHOON FRAG. 510771","price":9778.0},{"code":"511934","name":"DOKHOON FRAG. XG  511934","price":6995.0},{"code":"507010","name":"DOLCE GABBANA THE ONE M FRAG.(G)","price":1115.0},{"code":"511626","name":"DOSHES FRAG. BASE 511626","price":1200.0},{"code":"504493","name":"DOUCEUR FACIAL FRAG. 504493","price":794.0},{"code":"500605","name":"DOVE BLUE FRAG. FOR SOAP 2725","price":876.0},{"code":"505753","name":"DOVE BLUE SOAP FRAG. (G) 505753","price":1139.0},{"code":"511229","name":"DOVE FRAG. DEO (A.FR) 511229","price":978.0},{"code":"510467","name":"DOVE ROLL ON BASE 510467","price":1472.0},{"code":"505148","name":"DOVE SHOWER FRAG. 505148","price":945.0},{"code":"511620","name":"DOVE SHOWER FRAG. 511620","price":861.0},{"code":"512064","name":"DOWN TOWN FRAG. 512064","price":2280.0},{"code":"502463","name":"DOWNY AND ROSE FRAG.","price":1544.0},{"code":"506443","name":"DOWNY AND ROSE FRAG. (G) 506443","price":928.0},{"code":"506442","name":"DOWNY BLUE FRAG. (G) 506442","price":1218.0},{"code":"502434","name":"DOWNY BLUE FRAG. 502434","price":822.0},{"code":"504958","name":"DOWNY BLUE STRONG BASE 504958","price":1258.0},{"code":"512026","name":"DOWNY CASHMERE FRAG. 512026","price":1143.0},{"code":"509817","name":"DOWNY FRAG. DR 509817","price":1190.0},{"code":"511839","name":"DOWNY SPAIN FRAG.511839","price":1116.0},{"code":"510661","name":"DOWNY TONIC FRAG. 510661","price":718.0},{"code":"511558","name":"DOWNY TONIC FRAG. BASE 511558","price":1193.0},{"code":"511634","name":"DOWNY VALLEY DEW 511634","price":638.0},{"code":"509365","name":"DOWNY VALLEY DEW FRAG. 509365","price":1005.0},{"code":"510888","name":"DOWNY VALLEY DEW FRAG. 510888","price":805.0},{"code":"510268","name":"DOWNY VALLEY FRAG.510268","price":857.0},{"code":"510788","name":"DRAKKAR FRAG. ( S ) 510788","price":907.0},{"code":"505665","name":"DRAKKAR FRAG. (G) 505665","price":1551.0},{"code":"400093","name":"DRAKKAR FRAG. 1 BH","price":2826.0},{"code":"500507","name":"DRAKKAR FRAG. 2725","price":567.0},{"code":"509778","name":"DRAKKAR FRAG. 2725 (509778)","price":564.0},{"code":"500661","name":"DRAKKAR FRAG. 3735","price":856.0},{"code":"501240","name":"DRAKKAR FRAG. NS","price":2889.0},{"code":"509234","name":"DRAKKHAIR FRAG. 509234","price":843.0},{"code":"512258","name":"DREAM LAVENDER FRAG. 512258","price":828.0},{"code":"511845","name":"DREAMING WINTER FRAG.511845","price":2960.0},{"code":"501090","name":"DUNE FRAG. FOR MEN 2725","price":621.0},{"code":"512248","name":"DUNHILL DESIRE COLORLESS","price":3222.0},{"code":"400095","name":"DUNHILL DESIRE FRAG. FOR MEN BH","price":3312.0},{"code":"501242","name":"DUNHILL DESIRE FRAG. FOR MEN NS","price":3361.0},{"code":"500542","name":"DUNHILL DESIRE FRAG.FOR MEN 2725","price":618.0},{"code":"500813","name":"DUNHILL DESIRE FRAG.FOR MEN 3735","price":874.0},{"code":"505682","name":"DUNHILL DESIRE FRAG.M(G) 505682","price":1811.0},{"code":"505208","name":"DUNHILL DESIRE GEL FRAG. 505208","price":951.0},{"code":"511655","name":"DUNHILL FRAG. OS 511655","price":1210.0},{"code":"511527","name":"DYNAMIC FRAG. 511527","price":1580.0},{"code":"510244","name":"EAU SO SEXY V.SECRET (G) 510244","price":1401.0},{"code":"512321","name":"ECLAT FRAG. 512321","price":1100.0},{"code":"510551","name":"EHSAS FRAG. 510551","price":1915.0},{"code":"505708","name":"ELEGANCE POWDER 2 FRAG. 505708","price":975.0},{"code":"510757","name":"ELKAABA AF FRAG. 510757","price":1170.0},{"code":"508659","name":"ELLY SAAB FRAG. 508659","price":1231.0},{"code":"505778","name":"EROZY VERSACE FOR M. (G)505778","price":1800.0},{"code":"505777","name":"EROZY VERSACE FOR M.505777","price":3280.0},{"code":"506161","name":"ESCABE WOMEN FRAG. (G) 506161","price":1592.0},{"code":"510596","name":"ESCADA CHERRY FRAG. 510596","price":2132.0},{"code":"501245","name":"ESCADA COLLECTION FRAG. NS","price":1990.0},{"code":"500483","name":"ESCADA COLLECTION FRAG. WOMEN 2725","price":541.0},{"code":"400096","name":"ESCADA COLLECTION FRAG. WOMEN BH","price":1946.0},{"code":"508178","name":"ESCADA LEX SUPER FRAG. 508178","price":545.0},{"code":"508411","name":"ESCADA MOON FRAG. NS 508411","price":2198.0},{"code":"504175","name":"ESCADA MOON FRAG. XTRONG 504175","price":1305.0},{"code":"500652","name":"ESCAPE FRAG. FOR MEN 3735","price":748.0},{"code":"501248","name":"ESCAPE FRAG. FOR W. NS","price":2734.0},{"code":"500499","name":"ESCAPE FRAG. FOR WOMEN 2725","price":644.0},{"code":"500627","name":"ESCAPE FRAG. FOR WOMEN 3735","price":859.0},{"code":"400098","name":"ESCAPE FRAG. FOR WOMEN BH","price":2690.0},{"code":"505922","name":"ESCAPE FRUITS FRAG. (G) 505922","price":964.0},{"code":"504009","name":"ESCAPE FRUITS FRAG. 504009","price":1547.0},{"code":"500467","name":"ETERNITY FRAG. FOR MEN 2725 AM","price":558.0},{"code":"500613","name":"ETERNITY FRAG. FOR MEN 3735","price":765.0},{"code":"400099","name":"ETERNITY FRAG. FOR MEN BH (AM)","price":2766.0},{"code":"400100","name":"ETERNITY FRAG. FOR WOMEN BH","price":2374.0},{"code":"505683","name":"ETERNITY FRAG. M (G) 505683","price":1505.0},{"code":"505923","name":"EUPHORIA LIQUID GOLD W. FRAG. (G) 505923","price":1451.0},{"code":"510855","name":"EXCELLENCE FRAG. PD EXTRA 510855","price":1500.0},{"code":"502357","name":"EXOTIC VANILLA OIL XTREME FRAG. 502357","price":575.0},{"code":"503483","name":"EXOTIC VANILLA SG FRAG. 503483","price":591.0},{"code":"400102","name":"FA BLUE FRAG. 2 BH","price":1171.0},{"code":"500505","name":"FA BLUE FRAG. 2725","price":667.0},{"code":"500646","name":"FA BLUE FRAG. 3735","price":903.0},{"code":"501252","name":"FAHRENHEIT FRAG. NS","price":3041.0},{"code":"509725","name":"Fair and lovely cream 509725","price":1343.0},{"code":"505669","name":"FANTASY BRITNEY SPEARS (G)505669","price":1707.0},{"code":"505513","name":"FANTASY BRITNEY SPEARS 505513","price":3018.0},{"code":"505903","name":"FANTAZY FRAG. (G) 505903","price":1004.0},{"code":"502970","name":"FARAWAY FRAG. 502970","price":850.0},{"code":"508250","name":"FEEL GORGEOUS COCONUT (G)508250","price":921.0},{"code":"512223","name":"FIZZI KIWI FRAG. 512223","price":955.0},{"code":"507562","name":"FLEXY HAIR CARE FRAG.","price":864.0},{"code":"510064","name":"FLORAL BOUQUET BASE FRAG.510064","price":1449.0},{"code":"511412","name":"FLORAL BOUQUET FRAG. SOAP 511412","price":840.0},{"code":"505183","name":"FLOWERBOMB W. 505183","price":2844.0},{"code":"508137","name":"FLOWERBOMB WOMEN FRAG. (S) 508137","price":935.0},{"code":"511865","name":"Foll & Jasmin Frag.","price":1100.0},{"code":"506309","name":"FOLL FRAG. (G) 506309","price":807.0},{"code":"500472","name":"FOLL FRAG. 2725","price":702.0},{"code":"500159","name":"FOLL FRAG. FOR L.DET. 222","price":146.0},{"code":"509550","name":"FRAMBOISE AF FRAG. 509550","price":390.0},{"code":"505218","name":"Framboise APC Dual 505218","price":541.0},{"code":"507208","name":"FRAMBOISE CLEAR FRAG. 507208","price":518.0},{"code":"506313","name":"FRAMBOISE FRAG. (G) 506313","price":733.0},{"code":"503107","name":"FRAMBOISE FRAG. 503107","price":846.0},{"code":"511751","name":"FRAMBOISE FRAG. COLORLESS 511751","price":805.0},{"code":"504745","name":"FRAMBOISE FRAG. NS 504745","price":1090.0},{"code":"505812","name":"FRAMBOISE FRAG.LEX SUPER 505812","price":319.0},{"code":"509019","name":"FRANKINCENSE OIL BASE 509019","price":3974.0},{"code":"503596","name":"FREEDOM FRAG. 503596","price":2632.0},{"code":"508951","name":"FRESH & SOFT FABRIC FRAG. 508951","price":792.0},{"code":"509783","name":"FRESH &SOFT FABRIC FRAG.509783","price":734.0},{"code":"504398","name":"FRESH AROMA OF SUN SOFTENER FRAG. 504398","price":943.0},{"code":"510309","name":"FRESH CLEAN FRAG. 510309","price":960.0},{"code":"511896","name":"FRESH DRAGON FRAG.511896","price":587.0},{"code":"511869","name":"FRESH MOHITO FRAG. 511869","price":2036.0},{"code":"511875","name":"FRESH MOHITO FRAG.511875","price":813.0},{"code":"511528","name":"FRESH ROYAL FRAG. P.DET. BH 511528","price":1175.0},{"code":"511467","name":"Fresh Scent 511467","price":840.0},{"code":"505679","name":"FRESH SKY FRAG. (G) 505679","price":911.0},{"code":"500560","name":"FRESH SKY FRAG. 2725","price":719.0},{"code":"400112","name":"FRESH SKY FRAG. 9110 BH","price":1457.0},{"code":"504457","name":"FRESH SKY LEX (106)WS 504457","price":89.0},{"code":"507559","name":"FRUIT OF THE LOOMIERE FRAG. 507559","price":1012.0},{"code":"511156","name":"FRUITTY FRAG. SOAP","price":805.0},{"code":"510901","name":"FRUITY MIX FRAG. 510901","price":1254.0},{"code":"512335","name":"FRUITY PARTY FRAG. 512335","price":650.0},{"code":"512495","name":"Gangham B&B Frag. ( S )","price":1120.0},{"code":"510933","name":"GANGHAM B&B FRAG. (G)510933","price":1850.0},{"code":"510920","name":"GANGHAM B&B FRAG. 510920","price":3371.0},{"code":"400116","name":"GARDENIA FRAG. 2 BH","price":967.0},{"code":"505936","name":"GIORGIO ARMANI (SI) FEM FRAG. (G) 505936","price":1580.0},{"code":"508136","name":"GIORGIO ARMANI (SI) FEM FRAG. (S) 508136","price":922.0},{"code":"509054","name":"GIORGIO BALSAM OIL FRAG.","price":1047.0},{"code":"505854","name":"GK  FRAG. (G) 505854","price":1961.0},{"code":"504061","name":"GK  FRAG. 504061","price":3220.0},{"code":"511744","name":"GOLDEN BLOSSOM FRAG. 511744","price":1265.0},{"code":"507153","name":"GOOD GIRL C.HERRERA W. FRAG. (G) 507153","price":1925.0},{"code":"507094","name":"GOOD GIRL C.HERRERA W.507094","price":3824.0},{"code":"510254","name":"GOOD GIRL DRAMA FRAG.510254","price":1723.0},{"code":"511987","name":"GOOD GIRL RAG.(KN)","price":2890.0},{"code":"512445","name":"GOOD GIRL SPARKLING FRAG. 512445","price":2350.0},{"code":"511178","name":"GREEN FOREST FRAG. (30851) 511178","price":1242.0},{"code":"509719","name":"GREEN VITAMINES FRAG.509719","price":1121.0},{"code":"502111","name":"GS MAMIBA FRAG. 502111","price":853.0},{"code":"508115","name":"GUCCI BLOOM FRAG.508115","price":3916.0},{"code":"505855","name":"GUCCI GUILTY BLACK MEN (G) 505855","price":1620.0},{"code":"501257","name":"GUCCI RUSH FRAG. FOR WOMEN NS","price":3513.0},{"code":"500509","name":"GUCCI RUSH WOMEN FRAG 2725","price":550.0},{"code":"505905","name":"GUCCI RUSH WOMEN FRAG. (G) 505905","price":1871.0},{"code":"504872","name":"HAPPY FRAG. LEX 504872","price":92.0},{"code":"512157","name":"HAPPY LIFE FRAG. 512157","price":909.0},{"code":"503478","name":"HARAMEN 503478","price":2786.0},{"code":"506307","name":"HAWAI FRAG. (G) 506307","price":775.0},{"code":"503781","name":"HAWAI FRAG. NS 503781","price":1394.0},{"code":"508971","name":"HAZELNUT AND CREAM (G)","price":633.0},{"code":"511512","name":"HERBAL ESSENCES FRUIT (G) 511512","price":690.0},{"code":"507882","name":"HERBAL SHAMPOO FRAG. (G) 507882","price":878.0},{"code":"500588","name":"HERBS FRAG. 2725","price":838.0},{"code":"508614","name":"HONEY AND MILK BASE FRAG","price":1320.0},{"code":"507732","name":"HONEY FRAG. (G) 507732","price":593.0},{"code":"510548","name":"HOT BALI FRAG. 510548","price":1860.0},{"code":"505924","name":"HOT COUTURE WOMEN FRAG. (G) 505924","price":1100.0},{"code":"512444","name":"HUGO BOSS ABSOLUTE FRAG. 512444","price":2600.0},{"code":"511986","name":"HUGO BOSS FRAG.(KN) 511986","price":1216.0},{"code":"500617","name":"HUGO FRAG. FOR MEN 2725","price":708.0},{"code":"400139","name":"HUGO FRAG. FOR MEN BH","price":3424.0},{"code":"501259","name":"HUGO FRAG. FOR MEN NS","price":3473.0},{"code":"500641","name":"HUGO FRAG. FOR WOMEN 2725","price":792.0},{"code":"500726","name":"HUGO FRAG. FOR WOMEN 3735","price":1090.0},{"code":"501747","name":"HUGO FRAG. FOR WOMEN 501747","price":518.0},{"code":"505687","name":"HUGO FRAG. FOR WOMEN(G)505687","price":1585.0},{"code":"505887","name":"HUGO MEN FRAG. (G) 505887","price":1850.0},{"code":"505637","name":"HUGO MEN HAIR GEL FRAG. 505637","price":978.0},{"code":"505616","name":"HUGO WOMEN FRAG. (G) 505616","price":1633.0},{"code":"510330","name":"ICE BLACK FRAG. (S) 510330","price":667.0},{"code":"508566","name":"ICE BLACK FRAG. LEX SUPER 508566","price":572.0},{"code":"507139","name":"ICE CREAM AROMA BASE 507139","price":1139.0},{"code":"511247","name":"IDEAL MAN FRAG. 511247","price":920.0},{"code":"512126","name":"IDOL LANCOME FRAG. 512126","price":3956.0},{"code":"511605","name":"INCENSE FRAG. 511605","price":1015.0},{"code":"511806","name":"INTO THE NIGHT FRAG.511806","price":2850.0},{"code":"510346","name":"INVICTUS FRAG. GS 510346","price":1794.0},{"code":"507405","name":"INVICTUS PACO RABANNE (S) 507405","price":1327.0},{"code":"505515","name":"INVICTUS PACO RABANNE 505515","price":4509.0},{"code":"510023","name":"INVICTUS PACO RABANNE 510023","price":969.0},{"code":"506688","name":"INVICTUS PACO RABANNE FRAG. (XG) 506688","price":3455.0},{"code":"505672","name":"INVICTUS PACO RABANNE(G)505672","price":2391.0},{"code":"505780","name":"J'ADORE FRAG. (G) 505780","price":2333.0},{"code":"500545","name":"J'ADORE FRAG. 2725","price":615.0},{"code":"500653","name":"J'ADORE FRAG. 3735","price":806.0},{"code":"510989","name":"J'ADORE IN JOY ( A.FR)510989","price":1380.0},{"code":"507142","name":"J'ADORE IN JOY C.DIOR W. FRAG. (G)507142","price":1591.0},{"code":"507137","name":"J'ADORE IN JOY C.DIOR W.507137","price":2908.0},{"code":"506172","name":"JASMIN BALADY FRAG. (G) 506172","price":614.0},{"code":"504957","name":"JASMIN BALADY FRAG. 300702 BHP-504957","price":835.0},{"code":"500160","name":"JASMIN BALADY FRAG. W.S 222","price":161.0},{"code":"500523","name":"JASMIN EGYPT FRAG. 2725","price":691.0},{"code":"505677","name":"JASMIN FRAG. (G) 505677","price":803.0},{"code":"502505","name":"JASMIN FRAG. 502505","price":1193.0},{"code":"400143","name":"JASMIN FRAG. 912 BH","price":1241.0},{"code":"511894","name":"JASMIN FRAG. AF CLEAR COLORLESS 511894","price":554.0},{"code":"511336","name":"JASMIN FRAG. AF OPK 511336","price":535.0},{"code":"511891","name":"JASMIN FRAG. COLORLESS BASE 511891","price":1225.0},{"code":"505030","name":"JASMIN FRAG. LEX SUPER 505030","price":359.0},{"code":"511192","name":"JASMIN FRAG. NSK 511192","price":1532.0},{"code":"509442","name":"JASMIN FRAG.COLORLESS 9120BH 509442","price":1126.0},{"code":"502664","name":"JOJOBA OIL FRAG.","price":1150.0},{"code":"512043","name":"JOY SCENT (5) FRAG. 512043","price":1330.0},{"code":"512042","name":"JOY SCENT 4 FRAG.512042","price":1860.0},{"code":"502089","name":"JUMBO LOLITA FRAG. 502089","price":1024.0},{"code":"503987","name":"KALEMAT DIRECTION EXTRA FRAG. 503987","price":2060.0},{"code":"505896","name":"KALEMAT FRAG. (G) 505896","price":1153.0},{"code":"507086","name":"KALEMATE FRAG. LEX SUPER 507086","price":541.0},{"code":"511886","name":"KASHMIR ROSE FRAG.511886","price":2279.0},{"code":"500684","name":"KENZO FRAG. FOR MEN 3735","price":989.0},{"code":"500520","name":"KENZO FRAG. FOR WOMEN 2725","price":610.0},{"code":"511757","name":"KHOMRA FRAG. (G) 511757","price":2415.0},{"code":"511758","name":"KHOMRA FRAG. (S) 511758","price":1472.0},{"code":"511722","name":"KHOMRA FRAG. 511722","price":4412.0},{"code":"512459","name":"Khomrah Qahwa Frag.","price":4340.0},{"code":"507520","name":"KIWI FRAG. (G) 507520","price":680.0},{"code":"507618","name":"KIWI FRAG. (S) 507618","price":552.0},{"code":"509975","name":"KIWI FRAG. 509975","price":1094.0},{"code":"511489","name":"KIWI FRAG. 511489","price":1019.0},{"code":"510135","name":"KIWI FRAG. SG 510135","price":777.0},{"code":"511913","name":"L 'INTERDIT ROUGE FRAG.511913","price":3743.0},{"code":"506491","name":"LA NUIT TRESOR LANCOME 506491","price":4295.0},{"code":"506496","name":"LA NUIT TRESOR LANCOME FRAG. (G) 506496","price":2283.0},{"code":"505670","name":"LA VIE EST BELLE (G) 505670","price":1540.0},{"code":"506996","name":"LA VIE EST BELLE FRAG. (S) 506996","price":1084.0},{"code":"505318","name":"LA VIE EST BELLE FRAG. 505318","price":1234.0},{"code":"511760","name":"LA VIE EST BELLE FRAG. 511760","price":1150.0},{"code":"507401","name":"LACOSTE ESSENTIAL MEN (3735) 507401","price":817.0},{"code":"506298","name":"LACOSTE ESSENTIAL MEN LIKE (G) 506298","price":1210.0},{"code":"502029","name":"LACOSTE ESSENTIAL MEN LIKE FRAG. 502029","price":2254.0},{"code":"502092","name":"LACOSTE ESSENTIAL MEN LIKE FRAG. 502092","price":543.0},{"code":"505972","name":"LACOSTE WHITE FRAG.(G) 505972","price":1942.0},{"code":"508429","name":"LAMIE FRAG. XNS 508429","price":1725.0},{"code":"510447","name":"LAMIS FRAG. (G) 510447","price":1009.0},{"code":"506131","name":"LAPIDUS FRAG.(G) 506131","price":3289.0},{"code":"505485","name":"LAUDER MODERN MUSE W. FRAG. 505485","price":3233.0},{"code":"512238","name":"LAUNDRY BLUE FRAG. ( XG ) 512238","price":633.0},{"code":"512233","name":"LAUNDRY BLUE FRAG. 512233","price":759.0},{"code":"512233","name":"LAUNDRY BLUE FRAG. 512233","price":735.0},{"code":"511870","name":"LAVANDE DU NORD FRAG.511870","price":1043.0},{"code":"509548","name":"LAVANDER BASE AF FRAG. 509548","price":800.0},{"code":"511863","name":"LAVANTA ORCHIDE FRAG.511863","price":610.0},{"code":"510599","name":"LAVENDER & VANILLA FRAG. 510599","price":644.0},{"code":"511316","name":"LAVENDER & VANILLA FRAG.511316","price":1610.0},{"code":"503745","name":"LAVENDER & VANILLA GLADE TYPE 503745","price":1889.0},{"code":"511212","name":"Lavender &Vanillia (A.FR) Am","price":1400.0},{"code":"505422","name":"LAVENDER BL FRAG.2 505422","price":999.0},{"code":"510848","name":"LAVENDER BLEACH FRAG. 510848","price":768.0},{"code":"511725","name":"LAVENDER BOUQUET HF (G) 511725","price":587.0},{"code":"509272","name":"LAVENDER BOUQUET HF FAG. 509272","price":771.0},{"code":"510424","name":"LAVENDER CLEANER BASE FRAG. 510424","price":1678.0},{"code":"509317","name":"LAVENDER CLEANER FRAG. 509317","price":1013.0},{"code":"510241","name":"LAVENDER CLEANER FRAG. 510241","price":974.0},{"code":"511726","name":"LAVENDER FRAG.","price":621.0},{"code":"505662","name":"LAVENDER FRAG. (G) 505662","price":1275.0},{"code":"510445","name":"LAVENDER FRAG. (G) 510445","price":874.0},{"code":"505594","name":"LAVENDER FRAG. (S)","price":920.0},{"code":"510882","name":"LAVENDER FRAG. (S) 510882","price":550.0},{"code":"500539","name":"LAVENDER FRAG. 2725","price":705.0},{"code":"500668","name":"LAVENDER FRAG. 3735","price":986.0},{"code":"510403","name":"LAVENDER FRAG. 510403","price":1343.0},{"code":"510575","name":"LAVENDER FRAG. 510575","price":830.0},{"code":"512397","name":"LAVENDER FRAG. 512397","price":600.0},{"code":"400152","name":"LAVENDER FRAG. 913 BH","price":2304.0},{"code":"508633","name":"LAVENDER FRAG. ACE 508633","price":743.0},{"code":"502656","name":"LAVENDER FRAG. AF 502656","price":782.0},{"code":"511014","name":"LAVENDER FRAG. ALL.FREE 511014","price":1495.0},{"code":"511007","name":"LAVENDER FRAG. APC 511007","price":752.0},{"code":"510993","name":"LAVENDER FRAG. APC BASE 510993","price":1478.0},{"code":"500075","name":"LAVENDER FRAG. FOR L.DET. 222","price":118.0},{"code":"501268","name":"LAVENDER FRAG. NS","price":2304.0},{"code":"510946","name":"LAVENDER FRAG. PD 510946","price":460.0},{"code":"512004","name":"LAVENDER FRAG.APC 512004","price":1000.0},{"code":"512023","name":"LAVENDER FRAG.APC 512023","price":1162.0},{"code":"505586","name":"LAVENDER FRAG.LEX SUPER 505586","price":573.0},{"code":"509705","name":"LAVENDER LKS FRAG. 509705","price":798.0},{"code":"510845","name":"LAVENDER&VANILLA AF OPK 510845","price":785.0},{"code":"509958","name":"LAVENDER&VANILLA FRAG.AF OPK 509958","price":992.0},{"code":"507114","name":"LEATHER FRAG. 507114","price":1523.0},{"code":"510761","name":"LEMON & MINT FRAG. 510761","price":988.0},{"code":"511647","name":"LEMON & MINT FRAG. WS 511647","price":481.0},{"code":"510849","name":"LEMON BLEACH FRAG. 510849","price":774.0},{"code":"504055","name":"LEMON CARIBBEAN FRAG. NS 504055 AM","price":1691.0},{"code":"509970","name":"LEMON CITRONELLA DW FRAG.509970","price":607.0},{"code":"509899","name":"Lemon Citronella For Soap","price":1160.0},{"code":"505661","name":"LEMON COLOGNE 555 FRAG. (G) 505661","price":1765.0},{"code":"509326","name":"LEMON FAIR XDW FRAG. 509326","price":713.0},{"code":"512191","name":"LEMON FAIRY FRAG. 512191","price":748.0},{"code":"503248","name":"LEMON FEBA 503248","price":1318.0},{"code":"503249","name":"LEMON FEBA DL 503249","price":505.0},{"code":"503143","name":"LEMON FEBA WS 503143","price":589.0},{"code":"509367","name":"LEMON FLORIDA BASE FRAG. 509367","price":1504.0},{"code":"512457","name":"Lemon Flower Frag.","price":1720.0},{"code":"510983","name":"LEMON FRAG. (A.FR) 510983","price":520.0},{"code":"506435","name":"LEMON FRAG. (G) 506435","price":1090.0},{"code":"510982","name":"LEMON FRAG. BASE (A.FR) 510982","price":1156.0},{"code":"500124","name":"LEMON FRAG. FOR L.DET. 222","price":127.0},{"code":"500049","name":"LEMON FRAG. FOR L.DET. 65","price":141.0},{"code":"511148","name":"LEMON FRAG. FOR LD 511148","price":380.0},{"code":"504545","name":"LEMON FRAG.LEX SUPER 504545","price":421.0},{"code":"503196","name":"LEMON GRASS FRAG. 503196","price":230.0},{"code":"510066","name":"LEMON GREEN 2BH FRAG.510066","price":1618.0},{"code":"510480","name":"LEMON GREEN DW FRAG.510480","price":475.0},{"code":"510067","name":"LEMON GREEN EXTRA DW FRAG.510067","price":679.0},{"code":"506316","name":"LEMON GREEN FRAG. (G) 506316","price":981.0},{"code":"400167","name":"LEMON GREEN FRAG. 310703 BH","price":1717.0},{"code":"504114","name":"LEMON GREEN FRAG. 504114","price":1520.0},{"code":"509540","name":"LEMON GREEN FRAG. 509540","price":967.0},{"code":"509855","name":"LEMON GREEN FRAG. 509855","price":968.0},{"code":"510000","name":"LEMON GREEN FRAG. 510000","price":760.0},{"code":"510243","name":"LEMON GREEN FRAG. 510243","price":982.0},{"code":"510287","name":"LEMON GREEN FRAG. 510287","price":711.0},{"code":"510413","name":"LEMON GREEN FRAG. 510413","price":761.0},{"code":"510594","name":"LEMON GREEN FRAG. 510594","price":1327.0},{"code":"510005","name":"LEMON GREEN FRAG. DW 510005","price":529.0},{"code":"506810","name":"LEMON GREEN FRAG. LEX 506810","price":94.0},{"code":"510132","name":"LEMON GREEN OS FRAG.510132","price":1328.0},{"code":"510307","name":"LEMON GREEN WS FRAG.510307","price":947.0},{"code":"511893","name":"LEMON MINT AF CLEAR 511893","price":673.0},{"code":"506708","name":"LEMON MINT BASE FRAG. 506708","price":1863.0},{"code":"509629","name":"LEMON MINT FRAG. (G) 509629","price":1081.0},{"code":"506709","name":"LEMON MINT FRAG. LEX SUPER 506709","price":483.0},{"code":"508470","name":"LEMON PERSIA FRAG. (G) 508470","price":954.0},{"code":"508511","name":"LEMON PERSIA FRAG. (GW) 508511","price":976.0},{"code":"508503","name":"LEMON PERSIA FRAG. (S) 508503","price":616.0},{"code":"510122","name":"LEMON PERSIA FRAG. 510122","price":954.0},{"code":"511619","name":"LEMON PERSIA FRAG. 511619 AM","price":866.0},{"code":"508607","name":"LEMON PERSIA FRAG. LEX SUPER 508607","price":461.0},{"code":"506436","name":"LEMON PRIL FRAG. (G) 506436","price":826.0},{"code":"508536","name":"LEMON PRIL FRAG. (GW) 508536","price":846.0},{"code":"504775","name":"LEMON PRIL FRAG. 504775","price":835.0},{"code":"510604","name":"LEMON PRIL FRAG. 510604","price":964.0},{"code":"511778","name":"LEMON PRIL FRAG. 511778","price":762.0},{"code":"508542","name":"LEMON PRIL FRAG. LEX SUPER 508542","price":409.0},{"code":"504260","name":"LEMON PRIL FRAG.(BH) 504260","price":1700.0},{"code":"509968","name":"LEMON YELLOW DW FRAG.509968","price":689.0},{"code":"511093","name":"LEMON YELLOW EXTRA 511093","price":1659.0},{"code":"509014","name":"LEMON YELLOW FRAG. (GW2) 509014","price":760.0},{"code":"508980","name":"LEMON YELLOW FRAG. 508980","price":1799.0},{"code":"509856","name":"LEMON YELLOW FRAG. 509856","price":1773.0},{"code":"509020","name":"LEMON YELLOW OS FRAG. (GO) 509020","price":672.0},{"code":"500683","name":"Lemon Zest Frag 3735 P","price":1215.0},{"code":"505675","name":"LEMON ZEST FRAG. (G) 505675","price":1955.0},{"code":"512122","name":"Lemon Zest Frag. Base AM","price":1990.0},{"code":"512123","name":"Lemon Zest Frag.AM(G)512123","price":1035.0},{"code":"504548","name":"LEMON ZEST FRAG.LEX SUPER 504548","price":577.0},{"code":"501806","name":"LEMONGRASS FRAG. FOR SOAP 501806","price":1163.0},{"code":"509606","name":"LEMONGRASS TACANA FRESH OIL 509606","price":1391.0},{"code":"511970","name":"LIBRE INTENESE TYPE- YSL FRAG.511970","price":4200.0},{"code":"511973","name":"LIBRE INTENESE YSL FRAG. (G) 511973","price":2507.0},{"code":"512380","name":"LIBRE INTENESE YSL FRAG.(S) 512380","price":1380.0},{"code":"504104","name":"LIFEBOUY RED DIRECTION FRAG. 504104","price":932.0},{"code":"504520","name":"LIFEBOUY RED DIRECTION FRAG. 504520","price":1219.0},{"code":"504521","name":"LIFEBOUY RED DIRECTION SOAP 504521","price":845.0},{"code":"506318","name":"LIFEBUOY ACTIVE PROTECTION 506318","price":1398.0},{"code":"512204","name":"LIGHTENING LOVE FRAG. 512204","price":1248.0},{"code":"511904","name":"LIGTLY BLOOM FRAG. 511904","price":2129.0},{"code":"505759","name":"LILAC FRAG. (G) 505759","price":650.0},{"code":"504873","name":"LILI FRAG. LEX 504873","price":736.0},{"code":"511555","name":"LILY OF THE VALLEY BASE 511555","price":1216.0},{"code":"511279","name":"LIME & COCONUT FRAG. 511279","price":1055.0},{"code":"507390","name":"LOLITA FRAG.507390","price":3951.0},{"code":"511785","name":"LOST CHERRY FRAG.511785","price":1157.0},{"code":"508275","name":"LOVE IS HEAVENLY V.SECRET (G) 508275","price":1239.0},{"code":"510503","name":"LOVE IS HEAVENLY V.SECRET (S) 510503","price":805.0},{"code":"507867","name":"LOVE IS HEAVENLY V.SECRET AM","price":2170.0},{"code":"508478","name":"LOVE SPELL V.SECRET ORG.","price":1469.0},{"code":"508479","name":"LOVE SPELL V.SECRET ORG. (G) 508479","price":868.0},{"code":"512221","name":"LUIZA NO 5 FRAG. 512221","price":1185.0},{"code":"508375","name":"Lux 2 In 1 Frag.G","price":950.0},{"code":"400177","name":"LUX FRAG. 400177 BH","price":1245.0},{"code":"511353","name":"LUX FRAG. 511353","price":1043.0},{"code":"500158","name":"LUX FRAG. FOR L.DET. 222","price":136.0},{"code":"510379","name":"LUX FRAG. SOAP OS 510379","price":829.0},{"code":"511901","name":"LUX FRUIT FRAG.511901","price":623.0},{"code":"506186","name":"LUX MAGICAL HAND SOAP (G) 506186","price":1679.0},{"code":"505796","name":"LUX MAGICAL HAND SOAP(S) 505796","price":1035.0},{"code":"511846","name":"LUX ORANGE FRAG.511846","price":869.0},{"code":"506514","name":"LUX SILK SENSATION FRAG. (SG) 506514","price":970.0},{"code":"506963","name":"LUX SILK SENSATION NEW FRAG. (SG) 506963","price":805.0},{"code":"506962","name":"LUX WAKE ME UP NEW FRAG. (SG) 506962","price":851.0},{"code":"505799","name":"Lux White Frag.G","price":850.0},{"code":"512485","name":"Macademia Frag.","price":940.0},{"code":"510549","name":"MADAWI FRAG. 510549","price":2772.0},{"code":"511903","name":"MAGICAL DUSK FRAG.511903","price":1962.0},{"code":"510567","name":"MAGNOLIA FRAG. 510567","price":1036.0},{"code":"502732","name":"MAMIBA FRAG SF","price":920.0},{"code":"503274","name":"MAMIBA FRAG. O NO1 DL 503274","price":633.0},{"code":"509504","name":"MANDARIN  FRESH  SCR AROMA 509504","price":1259.0},{"code":"511775","name":"MANDARIN FDL FRAG.511775","price":955.0},{"code":"509623","name":"MANDARIN FRAG. (G)","price":817.0},{"code":"510760","name":"MANDARIN FRAG. 510760","price":1655.0},{"code":"512118","name":"MANDARIN FRAG. 512118","price":989.0},{"code":"510711","name":"MANGO EMULSION 510711","price":302.0},{"code":"510514","name":"MANGO FRAG. 510514","price":1131.0},{"code":"509981","name":"MANGO MANILA FRAG. (G) 509981","price":647.0},{"code":"507563","name":"MANGO MANILA SPL FRAG. 507563","price":1039.0},{"code":"511106","name":"MANGO PEACH FRAG. 511106","price":851.0},{"code":"510656","name":"MANGO PEACH FRAG. EXTRA 510656","price":1063.0},{"code":"512202","name":"MANGO SMOOTHIE     512202","price":470.0},{"code":"512398","name":"MARSEILLE FRAG. 512398","price":800.0},{"code":"509454","name":"MARSHMALLOW BS FRAG. 509454","price":1427.0},{"code":"512024","name":"MARSILLE FRAG.APC 512024","price":816.0},{"code":"507674","name":"MASARIK FRAG. 507674","price":2649.0},{"code":"400583","name":"MASKING FOR KEROSINE FRAG. DA BH","price":904.0},{"code":"509372","name":"MASKING KFA 509372","price":726.0},{"code":"300203","name":"METHYL CINNAMATE","price":720.0},{"code":"505782","name":"MIDNIGHT BRITNEY SPEARS FRAG. (G) 505782","price":853.0},{"code":"503460","name":"MIDNIGHT BRITNEY SPEARS FRAG. 503460","price":1952.0},{"code":"510622","name":"MILK & HONEY FRAG. 510622","price":992.0},{"code":"511443","name":"MILK & STRAWBERRY FRAG. 511443","price":752.0},{"code":"506775","name":"MINT & EUCALYPTUS LD","price":943.0},{"code":"510674","name":"MINT& TEA TREE FRAG. 510674","price":1270.0},{"code":"510675","name":"MINT& TEA TREE FRAG. 510675","price":1321.0},{"code":"509093","name":"MIXED FRUITS FRAG. (GW) 509093","price":730.0},{"code":"502032","name":"Mm Mamiba Frag","price":1110.0},{"code":"512401","name":"MOMO SPECIAL FRAG. 512401","price":910.0},{"code":"508580","name":"Montana Frag","price":1085.0},{"code":"400210","name":"Montana Men Frag BH","price":4600.0},{"code":"507696","name":"MOON SPARKLE W FRAG. (G) 507696","price":840.0},{"code":"509595","name":"MOUNT FUJI FRAG. 509595","price":980.0},{"code":"501611","name":"Mountain Breeze Frag","price":1570.0},{"code":"505446","name":"MUKHALAT A 505446","price":5491.0},{"code":"505792","name":"MUSK ABYAT BH FRAG.505792","price":3287.0},{"code":"509949","name":"MUSK ABYAT FRAG. (S) 509949","price":1030.0},{"code":"500655","name":"MUSK ARABIAN FRAG. 3735","price":1044.0},{"code":"505890","name":"MUSK MUTASALIQ FRAG. (G)","price":903.0},{"code":"504231","name":"MUSK MUTASALIQ FRAG. 504231","price":1695.0},{"code":"506235","name":"MUSK ORIENT FRAG. (G) 506235","price":1532.0},{"code":"507004","name":"MUSK ORIENT FRAG. (S) 507004","price":1070.0},{"code":"500073","name":"MUSK ORIENT FRAG. 222","price":151.0},{"code":"500591","name":"MUSK ORIENT FRAG. 2725","price":831.0},{"code":"503396","name":"MUSK ORIENT FRAG. 333","price":209.0},{"code":"501151","name":"MUSK ORIENT FRAG. 4745","price":2243.0},{"code":"400213","name":"MUSK ORIENT FRAG. 92341 BH","price":2785.0},{"code":"504550","name":"MUSK ORIENT FRAG.LEX SUPER 504550","price":662.0},{"code":"506308","name":"MUSK RED FRAG. (G) 506308","price":1532.0},{"code":"511766","name":"MUSK TAHARA FRAG. 511766","price":2339.0},{"code":"508450","name":"MUSK WHITE SH FRAG.","price":874.0},{"code":"505929","name":"MY BURBERRY FRAG. (G) 505929","price":1310.0},{"code":"511055","name":"MY WAY GIORGIO ARMANI (G) 511055","price":2411.0},{"code":"510368","name":"MY WAY GIORGIO ARMANI 510368","price":4559.0},{"code":"505250","name":"NARCISO RODRIGUEZ L'EAU 505250","price":3020.0},{"code":"508177","name":"NASSEEM EL LILL BH FRAG. 508177","price":1663.0},{"code":"503337","name":"NASSEEM EL LILL FRAG. 503337","price":650.0},{"code":"512350","name":"NATURAL ZA VERDE FRAG. 512350","price":1750.0},{"code":"512214","name":"NEW ARSENAL FRAG. 512214","price":2082.0},{"code":"500654","name":"NEW BOSS FRAG. 2725","price":714.0},{"code":"500724","name":"NEW BOSS FRAG. 3735","price":925.0},{"code":"505140","name":"NEW BOSS FRAG. BS 505140","price":920.0},{"code":"502134","name":"NEW BOSS HAIR GEL FRAG. 502134","price":713.0},{"code":"502278","name":"NEW BOSS OIL SPECIAL FRAG.502278","price":934.0},{"code":"509267","name":"NIBIA BLUE XTRA SG FRAG. 509267","price":1444.0},{"code":"510539","name":"NIGHT FLIGHT FRAG. 510539","price":1393.0},{"code":"502107","name":"NIVEA ENERGY FRESH ROLL-ON FRAG. 502107","price":598.0},{"code":"500546","name":"NIVEA FRAG. 2725","price":748.0},{"code":"400215","name":"NIVEA FRAG. DELTA BH","price":2013.0},{"code":"511230","name":"NIVEA FRAG.DEO A.FR","price":905.0},{"code":"509499","name":"NIVEA PINK FRAG. 509499","price":966.0},{"code":"506544","name":"NIVEA TYPE (G) FRAG. 506544","price":1063.0},{"code":"505593","name":"NIVEA TYPE FRAG. (S) 505593","price":664.0},{"code":"508438","name":"OCEAN BREEZE SH FRAG. 508438","price":934.0},{"code":"505381","name":"OLYMPEA PACO RABANNE (F) 505381","price":4590.0},{"code":"505394","name":"OLYMPEA PACO RABANNE (F) 505394","price":4646.0},{"code":"505783","name":"OLYMPEA PACO RABANNE (F) FRAG.(G) 505783","price":2484.0},{"code":"507767","name":"OLYMPEA PACO RABANNE (F) XG 507767","price":3594.0},{"code":"512465","name":"Ombre Nomade Frag.","price":9100.0},{"code":"512491","name":"Ombre Nomade Frag. (G)","price":4700.0},{"code":"505859","name":"ONE MAN SHOW FRAG. (G) 505859","price":2776.0},{"code":"500602","name":"ONE MAN SHOW FRAG. 2725","price":920.0},{"code":"509657","name":"ONE MILLION HAIR GEL 509657","price":820.0},{"code":"505786","name":"ONE MILLION MEN FRAG. (G) 505786","price":1500.0},{"code":"510352","name":"ONE MILLION MEN FRAG. (GW) 510352","price":1440.0},{"code":"503213","name":"ONE MILLION MEN FRAG. 503213","price":443.0},{"code":"501955","name":"ONE MILLION PACO RABANNE FRAG. 501955","price":2727.0},{"code":"506992","name":"ONE MILLION PACO RABANNE FRAG.(S) 506992","price":886.0},{"code":"400221","name":"OPEN FRAG. FOR MEN BH","price":4579.0},{"code":"511383","name":"ORANGE BLOSSOM FRAG. 511383","price":794.0},{"code":"509798","name":"ORANGE BLOSSOM FRAG.509798","price":1610.0},{"code":"512192","name":"ORANGE FANTA FRAG.","price":731.0},{"code":"510759","name":"ORANGE FLAV. WS","price":541.0},{"code":"510921","name":"ORANGE FLAVOUR DUBLE 510921","price":633.0},{"code":"510459","name":"ORANGE FRAG.","price":2335.0},{"code":"400230","name":"ORANGE FRAG. 230902 BH","price":1574.0},{"code":"510020","name":"ORANGE FRAG. 510020","price":712.0},{"code":"510943","name":"ORANGE FRAG. LD","price":396.0},{"code":"505986","name":"ORANGE FRAG. SOAP (G) 505986","price":910.0},{"code":"500039","name":"ORANGE FRAG. W.S 222","price":178.0},{"code":"505587","name":"ORANGE FRAG.LEX SUPER","price":460.0},{"code":"511141","name":"ORANGE MERINGUE FRAG.","price":528.0},{"code":"501156","name":"ORANGE OIL PURE NS","price":1547.0},{"code":"501571","name":"ORCHID FLOWER AIR FRAG. 501571","price":1060.0},{"code":"511864","name":"ORCHID MAGIC FRAG.511864","price":1542.0},{"code":"500528","name":"ORGANZA FRAG. 2725","price":577.0},{"code":"508963","name":"ORIENTAL BREEZE POWDER FRAG. 508963","price":753.0},{"code":"509756","name":"OUD AF CLEAR FRAG. 509756","price":972.0},{"code":"509989","name":"OUD AF FRAG. 509989","price":1455.0},{"code":"510437","name":"OUD AMIR FRAG. 510437","price":1170.0},{"code":"507429","name":"OUD BOUQUET FRAG. NS 507429","price":2151.0},{"code":"506146","name":"OUD BOUQUET LANCOME (G) 506146","price":1446.0},{"code":"506149","name":"OUD BOUQUET LANCOME (S) 506149","price":897.0},{"code":"506078","name":"OUD BOUQUET LANCOME 506078","price":2528.0},{"code":"506184","name":"OUD BOUQUET LANCOME FRAG. 506184","price":1995.0},{"code":"507430","name":"OUD BOUQUET PLATINUM FRAG. (S-G) 507430","price":1102.0},{"code":"510299","name":"OUD BOUQUET ULTRA FRAG. 510299","price":1731.0},{"code":"510250","name":"OUD BOUQUET ULTRA XG 510250","price":1158.0},{"code":"508672","name":"OUD DARAAH FRAG. (XG) 508672","price":2105.0},{"code":"508530","name":"OUD DARAAH FRAG. 508530","price":1198.0},{"code":"508752","name":"OUD ELHENNA FRAG. (G) 508752","price":3000.0},{"code":"510222","name":"OUD FRAG. 510222","price":1030.0},{"code":"511475","name":"OUD FRAG. AF 511475","price":575.0},{"code":"500139","name":"OUD FRAG. FOR L.DET. 222","price":376.0},{"code":"509920","name":"OUD FRAG. PD 509920","price":964.0},{"code":"511884","name":"OUD FRAG. WS 511884","price":690.0},{"code":"511253","name":"OUD FUSION FRAG. 511253","price":2420.0},{"code":"512133","name":"OUD ISPAHAN FRAG. 512133","price":8037.0},{"code":"510033","name":"OUD KASHMIR FRAG. 510033","price":1228.0},{"code":"506083","name":"OUD LEX SUPER 506083","price":643.0},{"code":"510486","name":"OUD MOBI FRAG. 510486","price":1173.0},{"code":"511030","name":"OUD OMANI FRAG. (G) 511030","price":1963.0},{"code":"510327","name":"OUD SURPRISE AF OPK 510327","price":1474.0},{"code":"510843","name":"OUD SURPRISE AF OPK 510843","price":690.0},{"code":"511752","name":"OUD SURPRISE COLORLESS","price":3220.0},{"code":"510979","name":"OUD SURPRISE FRAG. (A.FR) 510979","price":2720.0},{"code":"506921","name":"OUD SURPRISE FRAG. (G) 506921","price":1838.0},{"code":"506900","name":"OUD SURPRISE FRAG. 506900","price":3413.0},{"code":"510025","name":"OUD SURPRISE FRAG. 510025","price":1034.0},{"code":"506984","name":"OUD SURPRISE LEX SUPER AF FRAG. 506984","price":810.0},{"code":"506472","name":"OUD SURPRISE MW FRAG. (S) 506472","price":805.0},{"code":"511885","name":"OUD TEMPT.FRAG.511885","price":1983.0},{"code":"506586","name":"OUD WOOD FRAG. (G) 506586","price":2505.0},{"code":"505816","name":"OUD WOOD FRAG.WS LEX 505816","price":122.0},{"code":"506106","name":"OUD WOOD LEX SUPER 506106","price":978.0},{"code":"511855","name":"OUDY CLEAN FRAG 511855","price":1436.0},{"code":"503269","name":"OXI DIRECTION 503269","price":805.0},{"code":"511713","name":"OXY FRAG. 511713","price":656.0},{"code":"504567","name":"OXY ORIGINAL XTRA FRAG. 504567","price":1047.0},{"code":"506217","name":"OXYGEN POWDER FRAG. 506217","price":575.0},{"code":"509811","name":"PAPAYA AIR FRESHNER FRAG. 509811","price":1086.0},{"code":"511161","name":"PAPAYA FRAG. 511161","price":1140.0},{"code":"500393","name":"PARIS FRAG. 2725","price":531.0},{"code":"400246","name":"PARIS FRAG. BH","price":2170.0},{"code":"511825","name":"PARIS HILTON FRAG.511825 AM","price":1150.0},{"code":"501827","name":"PEACH & CREAM FRAG. 501827","price":380.0},{"code":"507226","name":"PEACH CALIFORNIA FRAG. (G) 507226","price":1185.0},{"code":"504016","name":"PEACH CARIBBEAN FRAG. (NS) 504016","price":1914.0},{"code":"508351","name":"PEACH FDL (G) FRAG.508351","price":956.0},{"code":"508336","name":"PEACH FDL BH FRAG.508336","price":1566.0},{"code":"509956","name":"PEACH FDL FRAG. AF OPK 509956","price":940.0},{"code":"509775","name":"PEACH FDL FRAG.509775","price":840.0},{"code":"508496","name":"PEACH FDL LEX SUPER 508496","price":473.0},{"code":"500585","name":"PEACH FRAG. 2725","price":693.0},{"code":"500691","name":"PEACH FRAG. 3735","price":938.0},{"code":"512385","name":"PEACH FRAG. 512385","price":817.0},{"code":"510910","name":"PEACH FRAG. AF 510910","price":731.0},{"code":"511011","name":"PEACH FRAG. BASE SOAP 511011","price":1599.0},{"code":"510942","name":"PEACH FRAG. LD 510942","price":286.0},{"code":"504554","name":"PEACH FRAG.LEX SUPER 504554","price":564.0},{"code":"508734","name":"PEACH FRESH FDL FRAG. 508734","price":1103.0},{"code":"500043","name":"PEACH SINA FRAG. FOR L.DET. 222","price":104.0},{"code":"510533","name":"PEACH SINAI COLORLESS (G)","price":400.0},{"code":"509516","name":"PEACH SINAI COLORLESS WS FRAG.509516","price":330.0},{"code":"507521","name":"PEACH SINAI FRAG. (NS) 507521","price":2213.0},{"code":"506077","name":"PEACH SINAI LEX SUPER 506077","price":572.0},{"code":"512336","name":"PEAR & CLOVE FRAG. 512336","price":860.0},{"code":"511194","name":"PEAR & PAPAYA FRAG. 511194","price":970.0},{"code":"400256","name":"PEPPERMINT FLAV. R 9457","price":2720.0},{"code":"506177","name":"PEPPERMINT FRAG. (G) 506177","price":1413.0},{"code":"500168","name":"PEPPERMINT FRAG. 222","price":113.0},{"code":"510009","name":"PEPPERMINT FRAG. DW 510009","price":490.0},{"code":"501301","name":"PEPPERMINT FRAG. NS","price":2482.0},{"code":"507491","name":"PEPPERMINT LEX SUPER 507491","price":627.0},{"code":"509337","name":"PEPPERMINT TAMPICO DW FRAG. 509337","price":600.0},{"code":"504027","name":"PERSIL BLACK DIRECTION FRAG. 504027","price":989.0},{"code":"505073","name":"PERSIL BLACK DIRECTION FRAG. 505073","price":610.0},{"code":"509535","name":"PERSIL BLACK FRAG. 509535","price":970.0},{"code":"506258","name":"PERSIL BLACK FRAG. NS 506258","price":1181.0},{"code":"506444","name":"PERSIL BLACK GEL FRAG. (G) 506444","price":589.0},{"code":"505187","name":"PERSIL BLACK GEL FRAG. 505187","price":822.0},{"code":"509366","name":"PERSIL BLUE BASE FRAG. 509366","price":1395.0},{"code":"510030","name":"PERSIL BLUE FRAG. 510030","price":834.0},{"code":"510856","name":"PERSIL BLUE FRAG. 510856","price":1040.0},{"code":"500478","name":"PERSIL FRAG. 2725","price":576.0},{"code":"509977","name":"PERSIL FRAG. 509977","price":1058.0},{"code":"511606","name":"PERSIL GEL FRAG. 511606","price":592.0},{"code":"505413","name":"PERSIL LAUNDRY DETERGENT 505413","price":1379.0},{"code":"503802","name":"PINE 4 IN 1 MY WAY FRAG. 503802","price":667.0},{"code":"510475","name":"PINE BLUE EXTRA FRAG. 510475","price":558.0},{"code":"510343","name":"PINE FRAG. 510343","price":526.0},{"code":"505551","name":"PINE FRESH APC XTRA FRAG. 505551","price":840.0},{"code":"501361","name":"PINE GUARD FRAG. 501361","price":691.0},{"code":"505757","name":"PINEAPPLE FRAG. (G) 505757","price":736.0},{"code":"500425","name":"PINEAPPLE FRAG. 2725","price":577.0},{"code":"511056","name":"PINEAPPLE FRAG.EXTRA ALL.FREE 511056","price":672.0},{"code":"510597","name":"PINK DRESS FRAG. 510597","price":814.0},{"code":"511957","name":"PINK SHIFFON FRAG. 511957","price":1599.0},{"code":"512250","name":"PINK SUGAR COLORLESS","price":2162.0},{"code":"505912","name":"PINK SUGAR FRAG. (G) 505912","price":1226.0},{"code":"507011","name":"PINK SUGAR FRAG. (S) 507011","price":787.0},{"code":"502846","name":"PINK SUGAR FRAG. 502846","price":2065.0},{"code":"510263","name":"PINK SUGAR FRAG. 510263","price":1645.0},{"code":"511912","name":"PINOLAV FRAG. (G) 511912","price":1403.0},{"code":"511898","name":"PLUS FRAG. FABRIC 511898","price":564.0},{"code":"500629","name":"POISON FRAG. 2725","price":634.0},{"code":"502976","name":"POMEGRANATE 502976","price":840.0},{"code":"508335","name":"POMEGRANATE FDL FRAG.508335","price":1143.0},{"code":"509978","name":"POMEGRANATE FRAG. (G) 509978","price":759.0},{"code":"508522","name":"POMEGRANATE FRAG. WS 508522","price":679.0},{"code":"506953","name":"Pomegranate Ls Frag","price":840.0},{"code":"511768","name":"POMEGRANATE MUSK","price":2125.0},{"code":"509250","name":"POMEGRANATE XTRA FRAG. 509250","price":1070.0},{"code":"512359","name":"PURE PULSE FRAG. 512359","price":1350.0},{"code":"510818","name":"PURE SEDUCTION V.SECRET 510818","price":1127.0},{"code":"510922","name":"PURE SEDUCTION V.SECRET(G) 510922","price":691.0},{"code":"500381","name":"PYROSOL FRAG. 99131","price":587.0},{"code":"507817","name":"PYROSOL TYPE FRAG. (G) 507817","price":785.0},{"code":"508278","name":"RADOX FEEL AWAKE SHOWER GEL (G) 508278","price":975.0},{"code":"508142","name":"RADOX FEEL READY SHOWER GEL (G) 508142","price":748.0},{"code":"506140","name":"RASPBERRY  FRAG . LEX SUPER","price":725.0},{"code":"511454","name":"RASPBERRY COLORLESS FRAG.NSK 511454","price":978.0},{"code":"508337","name":"RASPBERRY FDL BH FRAG.508337","price":1101.0},{"code":"503782","name":"RASPBERRY FRAG. NS 503782","price":1847.0},{"code":"510948","name":"RASPBERRY FRAG. PD 510948","price":460.0},{"code":"509710","name":"RASPBERRY-POMEGRANATE BASE FRAG. 509710","price":915.0},{"code":"506264","name":"RED BERRY BASE FRAG. 506264","price":1955.0},{"code":"511152","name":"RED FRUIT FRAG.(24790) 511152","price":820.0},{"code":"512323","name":"Revenge Frag.","price":1080.0},{"code":"400952","name":"REXONA COTTON BH FRAG.","price":1320.0},{"code":"512222","name":"RICE NO MILK FRAG. 512222","price":1599.0},{"code":"510358","name":"ROBERTO FRAG. 510358","price":1871.0},{"code":"511728","name":"ROBERTO FRAG. 511728","price":805.0},{"code":"500536","name":"ROCHAS FRAG. FOR MEN 2725","price":647.0},{"code":"400274","name":"ROCHAS FRAG. FOR MEN BH","price":2620.0},{"code":"511423","name":"ROSE & STRAWBERRY FRAG. 511423","price":518.0},{"code":"505678","name":"ROSE BALADY FRAG. (G) 505678","price":797.0},{"code":"500559","name":"ROSE BALADY FRAG. 2725","price":754.0},{"code":"506373","name":"ROSE BALADY FRAG. 506373","price":615.0},{"code":"504552","name":"ROSE BALADY FRAG.LEX SUPER 504552","price":337.0},{"code":"508634","name":"ROSE FRAG. ACE 508634","price":639.0},{"code":"511132","name":"ROSE FRAG. AF OPK 511132","price":630.0},{"code":"400277","name":"ROSE FRAG. BALADY 1 BH","price":1229.0},{"code":"510861","name":"ROSE FRAG. FOR BLEACH 510861","price":725.0},{"code":"500107","name":"ROSE FRAG. FOR L.DET. 222","price":136.0},{"code":"511826","name":"ROSE FRAG.511826","price":1040.0},{"code":"512168","name":"ROSEMARY SHAMPOO FRAG.","price":1210.0},{"code":"510678","name":"ROYAL CLASSIC FRAG. 510678","price":735.0},{"code":"510158","name":"ROYAL COMFORT FRAG. 510158","price":1056.0},{"code":"510745","name":"ROYAL FRESH FRAG. 510745","price":679.0},{"code":"510438","name":"ROYAL KHALAB FRAG. 510438","price":2485.0},{"code":"510515","name":"ROYAL LATHER FRAG.(P) 510515","price":702.0},{"code":"505651","name":"ROYAL LATHER SOAP 505651","price":1005.0},{"code":"511220","name":"ROYAL OUD FRAG. (A.FR) 511220","price":2067.0},{"code":"507763","name":"ROYAL OUD FRAG. (G) 507763","price":1564.0},{"code":"500606","name":"RUMBA FRAG. 2725","price":813.0},{"code":"503032","name":"RUMBA FRAG. 503032","price":2170.0},{"code":"512070","name":"RUMBA FRAG. 512070","price":782.0},{"code":"505189","name":"RUMBA WS FRAG. 505189","price":345.0},{"code":"500122","name":"SABLANA FRAG. 2006","price":340.0},{"code":"501794","name":"SABLANA FRAG. K 501794","price":1188.0},{"code":"509544","name":"SAHER ELIALY BASE  FRAG. 509544","price":1950.0},{"code":"510415","name":"SAHER ELIALY FRAG. XS 510415","price":771.0},{"code":"506024","name":"SAMBAC JASMIN LEX SUPER 506024","price":338.0},{"code":"500975","name":"SANDAL FRAG. FOR MASSAGE NS","price":1794.0},{"code":"510266","name":"SANDALIET FAIZA FRAG. 510266","price":5068.0},{"code":"510267","name":"SANDALIET FRAG. 510267","price":3627.0},{"code":"505720","name":"SANDALWOOD FRAG. (G)505720","price":2044.0},{"code":"500593","name":"SANDALWOOD FRAG. 3735","price":1082.0},{"code":"400283","name":"SANDALWOOD FRAG. 795 BH","price":3772.0},{"code":"500978","name":"SANDALWOOD FRAG. NS","price":3772.0},{"code":"506237","name":"SANDIA FRAG. 506237","price":960.0},{"code":"504475","name":"SAUDI OUD FRAG. 504475","price":2433.0},{"code":"506291","name":"SAUVAGE CHRISTIAN DIOR M. G 506291","price":2439.0},{"code":"506290","name":"SAUVAGE CHRISTIAN DIOR M.506290","price":4556.0},{"code":"510024","name":"SAUVAGE CHRISTIAN DIOR M.510024","price":987.0},{"code":"512047","name":"SAUVAGE DIOR FRAG. (G ) 512047","price":1684.0},{"code":"510367","name":"SAUVAGE DIOR FRAG. 510367","price":3039.0},{"code":"506990","name":"SAUVAGE MEN FRAG. (S) 506990","price":1007.0},{"code":"508831","name":"SAVANA FRAG. 508831","price":600.0},{"code":"511354","name":"SAVANA FRAG. 511354","price":830.0},{"code":"510523","name":"SAVANA SOAP FRAG. 510523","price":680.0},{"code":"510148","name":"SCANDAL JEAN PAUL W. FRAG. (ST) 510148","price":644.0},{"code":"508528","name":"SCANDAL JEAN PAUL W. FRAG. 508528","price":1195.0},{"code":"507632","name":"SCULPTURE/NIKOS FRAG. XG 507632","price":1820.0},{"code":"500562","name":"SCULPTURE/NIKOS FRAG.FOR MEN 2725","price":677.0},{"code":"500689","name":"SCULPTURE/NIKOS FRAG.FOR MEN 3735","price":985.0},{"code":"400284","name":"SCULPTURE/NIKOS FRAG.FOR MEN BH","price":2475.0},{"code":"505686","name":"SCULPTURE/NIKOS FRAG.M(G) 505686","price":1400.0},{"code":"510795","name":"SEA BREEZE BASE 510795","price":1507.0},{"code":"510799","name":"SEA BREEZE FRAG. AF OPK 510799","price":817.0},{"code":"512213","name":"SEA FRESHNESS FRAG. 512213","price":460.0},{"code":"512160","name":"SEA SALT FRAG. 512160","price":830.0},{"code":"502944","name":"SEA WAVES SG 502944","price":805.0},{"code":"506516","name":"SECRET BLISS FRAG. (SG) 506516","price":2041.0},{"code":"506959","name":"SECRET BLISS NEW FRAG. (SG)506959","price":772.0},{"code":"507865","name":"SECRET CHARM V.SECRET 507865","price":1912.0},{"code":"508026","name":"SECRET CHARM V.SECRET G FRAG.508026","price":1116.0},{"code":"511180","name":"SECRET SCENT FRAG. (30854) 511180","price":1590.0},{"code":"503363","name":"SENSUAL FRAG. 503363","price":792.0},{"code":"510550","name":"SENSUAL FRAG. 510550","price":1525.0},{"code":"512140","name":"SENSUAL VANILLA FRAG. (G) 512140","price":776.0},{"code":"512132","name":"SENSUAL VANILLA FRAG. 512132","price":1438.0},{"code":"510552","name":"SHE OUD FRAG. 510552","price":1619.0},{"code":"510923","name":"SHEER LOVE V.SECRET (G) 510923","price":1130.0},{"code":"505891","name":"SHEIKA OUD FRAG. (G) 505891","price":1040.0},{"code":"506025","name":"SHEIKA OUD LEX SUPER 506025","price":473.0},{"code":"504048","name":"SHEIKA OUD OIL FRAG. 504048","price":1785.0},{"code":"510877","name":"SHEROSA FRAG.","price":1898.0},{"code":"512205","name":"SHOW ME LOVE FRAG. 512205","price":1593.0},{"code":"508718","name":"SHUMUKH FRAG. 508718","price":6900.0},{"code":"505871","name":"SILVER SCENT FRAG. (G) 505871","price":1573.0},{"code":"503381","name":"SILVER SCENT FRAG. 503381","price":2830.0},{"code":"505126","name":"SILVER SCENT INTENSE FRAG. 505126","price":1901.0},{"code":"510022","name":"SILVER SCENT INTENSE FRAG.510022","price":748.0},{"code":"512208","name":"SLEEP TIME BABY FRAG. WS 512208","price":690.0},{"code":"511216","name":"SMART 717 FRAG. 511216","price":1140.0},{"code":"511900","name":"SOFT CASHMERE FRAG.511900","price":2299.0},{"code":"512318","name":"SOOTHING CHAMOMILE FRAG. 512318","price":680.0},{"code":"505892","name":"SOULTAN EL ATOUR FRAG. (G) 505892","price":4200.0},{"code":"503170","name":"SOULTAN EL ATOUR FRAG. 503170","price":8093.0},{"code":"511395","name":"SPARKLE SHAMPOO FRAG.","price":1443.0},{"code":"502160","name":"SPARKLE SHAMPOO FRAG. 502160","price":907.0},{"code":"508200","name":"SPARKLING SHAMPOO FRAG.508200","price":1482.0},{"code":"500656","name":"Spearmint Frag. 23193","price":950.0},{"code":"506253","name":"SPLASH UOMO FRAG. (G) 506253","price":1330.0},{"code":"509828","name":"STRAWBERRY ACE HW FRAG.509828","price":220.0},{"code":"505756","name":"STRAWBERRY FRAG. (G) 505756","price":953.0},{"code":"509982","name":"STRAWBERRY FRAG. (S) 509982","price":702.0},{"code":"400293","name":"STRAWBERRY FRAG. 1 BH","price":1543.0},{"code":"500368","name":"STRAWBERRY FRAG. 2725","price":469.0},{"code":"500447","name":"STRAWBERRY FRAG. 3735","price":555.0},{"code":"510624","name":"STRAWBERRY FRAG. BASE 510624","price":794.0},{"code":"500106","name":"STRAWBERRY FRAG. FOR L.DET. 222","price":138.0},{"code":"501315","name":"STRAWBERRY FRAG. NS","price":1587.0},{"code":"504546","name":"STRAWBERRY FRAG.LEX SUPER 504546","price":408.0},{"code":"511574","name":"STRAWBERRY FRAG.NSK  511574","price":1420.0},{"code":"508104","name":"STRAWBERRY ICE CREAM AROMA (G) 508104","price":911.0},{"code":"512083","name":"STRONG WITH YOU OUD","price":2910.0},{"code":"510366","name":"STRONGER WITH YOU FRAG. 510366","price":2698.0},{"code":"511956","name":"SUGAR BABY FRAG.511956","price":1209.0},{"code":"510629","name":"SUNSET BREEZE FRAG. EXTRA(NS) 510629","price":825.0},{"code":"511939","name":"SWEET CAMILLA FRAG.511939","price":1258.0},{"code":"506589","name":"SWEET COTTON WOMEN FRAG. (G) 506589","price":1165.0},{"code":"504764","name":"SWEET COTTON WOMEN FRAG. 504764","price":1746.0},{"code":"511067","name":"SWEET FRUIT FRAG. 511067","price":380.0},{"code":"511969","name":"SWEET PASSION FRAG.511969","price":1503.0},{"code":"506400","name":"TAJ SUNSET ESCADA W.506400","price":2267.0},{"code":"511463","name":"TANGO FRAG. 511463","price":690.0},{"code":"512203","name":"TANGO& GLITTERS FRAG 512203","price":960.0},{"code":"512068","name":"TARAF FRAG. OIL 512068","price":1410.0},{"code":"509720","name":"TEA FRESH EXTRA FRAG.509720","price":1015.0},{"code":"510932","name":"TEMPTATION V.SECRET(G) 510932","price":1236.0},{"code":"511085","name":"TENDER TOUCH FRAG. 511085","price":932.0},{"code":"508702","name":"TOBACCO VANILLA FRAG. 508702","price":5458.0},{"code":"510691","name":"TOBACCO VANILLA FRAG. 510691","price":1120.0},{"code":"512458","name":"Tobacco Vanilla Tom Ford Frag.","price":2050.0},{"code":"500731","name":"TOMMY FRAG. FOR MEN 3735","price":923.0},{"code":"505865","name":"TOMMY FREEDOM FRAG. (G) 505865","price":1452.0},{"code":"500569","name":"TOMMY GIRL FRAG. 2725","price":684.0},{"code":"510623","name":"TONIC MAX FRAG. 510623","price":1065.0},{"code":"504561","name":"TROPICAL BASE FRAG. 504561","price":1254.0},{"code":"503868","name":"TROPICAL EASY CARE FRAG. 503868","price":1197.0},{"code":"506315","name":"TROPICAL FRAG. (G) 506315","price":737.0},{"code":"504560","name":"TROPICAL FRAG.LEX SUPER 504560","price":368.0},{"code":"512224","name":"TRUE BEAUTY FRAG. 512224","price":1944.0},{"code":"506310","name":"TUBEROSE FRAG. (G) 506310","price":789.0},{"code":"400299","name":"TUBEROSE FRAG. BH","price":1216.0},{"code":"506187","name":"TUTTI FRUTTI SG FRAG. (G)  506187","price":776.0},{"code":"510676","name":"ULTRA MALE FRAG. 510676","price":1857.0},{"code":"506785","name":"ULTRA MALE J.PAUL 506785","price":3290.0},{"code":"507007","name":"ULTRA MALE J.PAUL FRAG. (S) 507007","price":1030.0},{"code":"505864","name":"ULTRAMARINE MEN FRAG. (G) 505864","price":1863.0},{"code":"506715","name":"VALENTINO UOMO","price":4543.0},{"code":"509287","name":"VANILLA CINNAMON FRAG. 509287","price":771.0},{"code":"510262","name":"VANILLA CUPCAKE FRAG. 510262","price":781.0},{"code":"505663","name":"VANILLA FRAG. (G) 505663","price":1127.0},{"code":"500622","name":"VANILLA FRAG. 2725","price":725.0},{"code":"504511","name":"VANILLA FRAG. 504511","price":863.0},{"code":"509789","name":"VANILLA FRAG. 509789","price":1217.0},{"code":"508664","name":"VANILLA FRAG. LEX SUPER 508664","price":514.0},{"code":"506676","name":"VANILLA FRAG. NS 506676","price":1432.0},{"code":"512141","name":"VANILLA GLACIERS FRAG. 512141","price":972.0},{"code":"508669","name":"VANILLA ICE CREAM FRAG. (G) 508669","price":1150.0},{"code":"510544","name":"VANILLA ICE CREAM FRAG. 510544","price":1150.0},{"code":"509226","name":"VANILLA ICE SG FRAG. 509226","price":780.0},{"code":"509858","name":"VANILLA ICY FRAG. 509858","price":777.0},{"code":"505526","name":"VANILLA OILY FRAG. 505526","price":569.0},{"code":"511984","name":"VANILLA SECRET FRAG. (KN) 511984","price":1790.0},{"code":"511940","name":"VANILLA SECRET FRAG.511940","price":2290.0},{"code":"511002","name":"VANILLA WALNUT FRAG. 511002","price":966.0},{"code":"512151","name":"VERDE SCENT FRAG. 512151","price":805.0},{"code":"510010","name":"VERY BLUEBERRY FRAG. 510010","price":610.0},{"code":"509802","name":"VERY BLUEBERRY FRAG.509802","price":483.0},{"code":"508027","name":"VERY SEXY NOW V.SECRET G FRAG.508027","price":2059.0},{"code":"508778","name":"VERY SEXY SECRET FRAG.508778","price":1510.0},{"code":"511526","name":"VICTOR FRAG. 511526","price":1100.0},{"code":"511462","name":"VICTORIA SECRET FRAG. 511462","price":1403.0},{"code":"505758","name":"VIOLET FRAG. (G) 505758","price":851.0},{"code":"400309","name":"VIOLET FRAG. 2 BH","price":1336.0},{"code":"500066","name":"VIOLET FRAG. 222","price":120.0},{"code":"500568","name":"VIOLET FRAG. 2725","price":669.0},{"code":"501319","name":"VIOLET FRAG. NS","price":1380.0},{"code":"503509","name":"VIP 212 M-STEP FRAG. 503509","price":2933.0},{"code":"511441","name":"VOLCANIC VANILLA FRAG. 511441","price":805.0},{"code":"507110","name":"WANTED AZZARO M.507110","price":4024.0},{"code":"511773","name":"WATER MELON FRAG. WS","price":580.0},{"code":"510029","name":"WATERMELON AROMA 510029","price":759.0},{"code":"509587","name":"WATERMELON AROMA BASE","price":1090.0},{"code":"505762","name":"WATERMELON FRAG. (G) 505762","price":1330.0},{"code":"507456","name":"WATERMELON FRAG. BASE 507456","price":4110.0},{"code":"512252","name":"WATERMELON FRAG. BASE COLORLESS","price":4110.0},{"code":"507457","name":"WATERMELON LEX SUPER","price":955.0},{"code":"505302","name":"WATERMELON SG XTRA FRAG. 505302","price":945.0},{"code":"507607","name":"WEEK END FRAG. LEX SUPER 507607","price":554.0},{"code":"510789","name":"WEEKEND FRAG. ( S ) 510789","price":792.0},{"code":"500534","name":"WEEKEND FRAG. FOR WOMEN 2725","price":620.0},{"code":"501320","name":"WEEKEND FRAG. FOR WOMEN NS","price":2103.0},{"code":"505784","name":"WEEKEND W. FRAG. (G) 505784","price":1234.0},{"code":"507312","name":"Wesal Khaleegy Deo (Xg) Frag","price":1595.0},{"code":"506360","name":"WESAL KHALEEGY FRAG. (G) 506360","price":1426.0},{"code":"502892","name":"WESAL KHALEEGY FRAG. 502892","price":2507.0},{"code":"507300","name":"WESAL KHALEEGY SKIN CARE .507300","price":1075.0},{"code":"502314","name":"WESAL MEN LIKE FRAG. 502314","price":2098.0},{"code":"511871","name":"WHITE BOUQUET FRAG.","price":2386.0},{"code":"512271","name":"WHITE BOUQUET FRAG. (G) 512271","price":1210.0},{"code":"511876","name":"WHITE BOUQUET FRAG. 511876","price":880.0},{"code":"512348","name":"WHITE FLOWER FRAG. 512348","price":600.0},{"code":"511460","name":"WHITE MUSK (STABILIZER) 511460","price":432.0},{"code":"505034","name":"WHITE MUSK BASE APC 505034","price":2520.0},{"code":"505895","name":"WHITE MUSK EXTRA FRAG. (G) 505895","price":2260.0},{"code":"511116","name":"WHITE MUSK FRAG. (A.FR)511116","price":1374.0},{"code":"505894","name":"WHITE MUSK FRAG. (G) 505894","price":2585.0},{"code":"512088","name":"White Musk Frag. Base","price":3600.0},{"code":"400551","name":"WHITE MUSK(BODY MUSK)FRAG BH","price":4870.0},{"code":"508663","name":"WHITE OUD FRAG. 508663","price":3210.0},{"code":"510660","name":"WHITE OUD FRAG. 510660","price":2970.0},{"code":"509625","name":"WHITE ROSE BASE FRAG. 509625","price":1007.0},{"code":"510133","name":"WHITE ROSE FRAG. 510133","price":714.0},{"code":"509348","name":"WHITE ROSE WS FRAG. 509348 AM","price":690.0},{"code":"510506","name":"WICKED V.SECRET (S) 510506","price":1109.0},{"code":"507868","name":"WICKED V.SECRET 507868","price":3327.0},{"code":"507910","name":"WICKED V.SECRET FRAG. (G) 507910","price":1871.0},{"code":"511823","name":"WILD BERRY FRAG.511823","price":828.0},{"code":"502807","name":"WOMEN OF EARTH TYPE STRONG 502807","price":2865.0},{"code":"512352","name":"YARA LATTAFA FRAG. (G) 512352","price":2315.0},{"code":"512124","name":"YARA LATTAFA FRAG. 512124","price":4336.0},{"code":"504868","name":"ZAHRA FRAG. LEX 504868","price":805.0},{"code":"512394","name":"ZARAGOZA FRAG. (G) 512394","price":750.0},{"code":"512017","name":"ZAYED BLACK FRAG.512017","price":455.0},{"code":"512021","name":"ZAYED BROWN FRAG.512021","price":530.0}];
+
+    const STORAGE_KEY = 'modern_star_erp_v2';
+    let currentUser = null;
+    let invPage = 1;
+    const INV_PER_PAGE = 25;
+    let salesFilter = 'ALL';
+    let alertsCollapsed = false;
+
+    function buildDefaultState() {
+      const items = INITIAL_EXCEL_ITEMS.map((it, idx) => ({
+        id: 'itm_' + idx,
+        code: it.code,
+        name: it.name,
+        price: it.price,
+        warehouse: idx % 3 === 0 ? 'المركز الرئيسي' : (idx % 3 === 1 ? 'مخزن العبور' : 'مخزن 6 أكتوبر'),
+        qty: idx < 3 ? 4 : (25 + (idx % 60)),
+        minQty: idx < 3 ? 15 : 10
+      }));
+
+      const customers = [
+        { id: 'c1', name: 'شركة النور للعطور ومستحضرات التجميل', phone: '01001234567', balance: 48500, overdueDays: 75 },
+        { id: 'c2', name: 'مصنع الأمل للمنظفات الصناعية', phone: '01112345678', balance: 36200, overdueDays: 68 },
+        { id: 'c3', name: 'شركة الرواد للصناعات الغذائية', phone: '01223456789', balance: 29400, overdueDays: 82 },
+        { id: 'c4', name: 'مؤسسة الفجر للكيماويات', phone: '01098765432', balance: 19890, overdueDays: 64 },
+        { id: 'c5', name: 'مصنع الدلتا للعطور', phone: '01551234567', balance: 24500, overdueDays: 71 },
+        { id: 'c6', name: 'شركة الصفوة للتجارة والتوزيع', phone: '01065432198', balance: 18500, overdueDays: 62 },
+        { id: 'c7', name: 'شركة المتحدة للمنظفات', phone: '01145678901', balance: 21000, overdueDays: 90 },
+        { id: 'c8', name: 'مؤسسة الشرق الأوسط للخامات', phone: '01287654321', balance: 16000, overdueDays: 65 },
+        { id: 'c9', name: 'شركة السلام للكيماويات', phone: '01033445566', balance: 12500, overdueDays: 20 }
+      ];
+
+      const invoices = [];
+      for (let i = 1; i <= 24; i++) {
+        invoices.push({
+          id: 'INV-' + (1000 + i),
+          customerId: customers[i % customers.length].id,
+          customerName: customers[i % customers.length].name,
+          date: '2026-12-01',
+          daysPending: 3,
+          status: 'PENDING',
+          items: [{ code: items[i % 20].code, name: items[i % 20].name, qty: 5, price: items[i % 20].price }],
+          total: 5 * items[i % 20].price
+        });
+      }
+      invoices.push({
+        id: 'INV-1025',
+        customerId: 'c9',
+        customerName: 'شركة السلام للكيماويات',
+        date: '2026-12-04',
+        daysPending: 0,
+        status: 'DISPATCHED',
+        items: [{ code: items[0].code, name: items[0].name, qty: 10, price: items[0].price }],
+        total: 10 * items[0].price
+      });
+
+      return {
+        users: [
+          { email: 'bm.essam', password: '002287', name: 'أ. عصام صابر (المدير العام)', role: 'مدير النظام' },
+          { email: 'store@startchem.com', password: '123456', name: 'أمين المخزن الرئيسي', role: 'أمين مخزن' }
+        ],
+        items,
+        customers,
+        suppliers: [
+          { id: 's1', name: 'الشركة العالمية للزيوت العطرية', category: 'زيوت عطرية فرنسية', phone: '01011223344', balance: 85000 },
+          { id: 's2', name: 'مجموعة الدلتا للكيماويات', category: 'مذيبات وخامات صناعية', phone: '01122334455', balance: 42000 }
+        ],
+        invoices,
+        purchases: [
+          { id: 'PUR-501', supplier: 'الشركة العالمية للزيوت العطرية', itemCode: '500526', itemName: '212 FRAG. FOR MEN 2725', qty: 50, total: 31350, date: '2026-11-28' }
+        ],
+        treasury: [
+          { id: 'tr1', date: '2026-12-02', desc: 'رصيد افتتاحي الخزينة', type: 'IN', amount: 145000 },
+          { id: 'tr2', date: '2026-12-03', desc: 'نقل وشحن بضائع مخزن العبور', type: 'OUT', amount: 3200 }
+        ],
+        cloudDbUrl: ''
+      };
+    }
+
+    let db = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      const fresh = buildDefaultState();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+      return fresh;
+    }
+
+    async function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      if (db.cloudDbUrl) {
+        try {
+          const cleanUrl = db.cloudDbUrl.replace(/\/$/, '') + '/modern_star_erp.json';
+          await fetch(cleanUrl, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(db)
+          });
+          document.getElementById('syncStatusText').textContent = 'متزامن سحابياً الآن ✓';
+        } catch (err) {
+          document.getElementById('syncStatusText').textContent = 'محفوظ محلياً (تعذر الاتصال بالسحابة)';
+        }
+      }
+    }
+
+    async function syncFromCloudIfConfigured() {
+      if (!db.cloudDbUrl) return;
+      try {
+        const cleanUrl = db.cloudDbUrl.replace(/\/$/, '') + '/modern_star_erp.json';
+        const res = await fetch(cleanUrl);
+        const cloudData = await res.json();
+        if (cloudData && cloudData.items) {
+          db = cloudData;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+          document.getElementById('syncStatusText').textContent = 'تم جلب أحدث بيانات السحابة ✓';
+        }
+      } catch (e) {}
+    }
+
+    // AUTH LOGIC
+    let authMode = 'login';
+    function switchAuthTab(mode) {
+      authMode = mode;
+      const loginBtn = document.getElementById('tabLoginBtn');
+      const regBtn = document.getElementById('tabRegisterBtn');
+      const extra = document.getElementById('registerExtra');
+      const submitBtn = document.getElementById('authSubmitBtn');
+      const isLogin = mode === 'login';
+      loginBtn.className = 'flex-1 py-2 rounded-lg text-sm font-bold ' + (isLogin ? 'bg-emerald-500 text-black' : 'text-gray-400');
+      regBtn.className = 'flex-1 py-2 rounded-lg text-sm font-bold ' + (isLogin ? 'text-gray-400' : 'bg-emerald-500 text-black');
+      extra.classList.toggle('hidden', isLogin);
+      ['authEmail', 'authPassword'].forEach(id => {
+        const el = document.getElementById(id);
+        el.required = isLogin;
+        el.parentElement.style.display = isLogin ? '' : 'none';
+      });
+      submitBtn.textContent = isLogin ? 'دخول النظام' : 'حفظ الربط السحابي';
+      document.getElementById('authError').classList.add('hidden');
+    }
+
+    // ===== PERMISSIONS (per-employee access) =====
+    const SESSION_KEY = 'startchem_session';
+    let currentView = 'dashboard';
+    const ALL_VIEWS = [
+      ['dashboard', '📊 لوحة التحكم والتنبيهات'], ['inventory', '📦 الأصناف والمخازن'], ['sales', '🧾 المبيعات وأذون الصرف'],
+      ['purchases', '🚚 المشتريات والاستلام'], ['customers', '👥 العملاء والمديونيات'], ['suppliers', '🏭 الموردين والحسابات'],
+      ['treasury', '💰 الخزينة والمصروفات'], ['users', '🔐 المستخدمون والسحابة']
+    ];
+    const ADMIN_ROLE = 'مدير النظام';
+    const ROLE_PRESETS = {
+      'مدير النظام': { views: ALL_VIEWS.map(v => v[0]), readOnly: false },
+      'محاسب ومبيعات': { views: ['dashboard', 'sales', 'customers', 'treasury'], readOnly: false },
+      'أمين مخزن': { views: ['dashboard', 'inventory', 'purchases'], readOnly: false },
+      'موظف (عرض فقط)': { views: ['dashboard', 'inventory', 'sales'], readOnly: true }
+    };
+    function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+    function isAdmin(u) { u = u || currentUser; return !!u && u.role === ADMIN_ROLE; }
+    function getPerms(u) {
+      u = u || currentUser;
+      if (!u) return { views: [], readOnly: true };
+      if (isAdmin(u)) return ROLE_PRESETS[ADMIN_ROLE];
+      const base = u.perms || ROLE_PRESETS[u.role] || { views: ['dashboard'], readOnly: true };
+      return { views: base.views.filter(v => v !== 'users'), readOnly: !!base.readOnly }; // users page is admin-only
+    }
+    function canView(v) { return getPerms().views.includes(v); }
+    function canEdit() { return !getPerms().readOnly; }
+
+    function applyPermissionsUI() {
+      document.querySelectorAll('#navLinks .nav-item').forEach(b => { b.style.display = canView(b.dataset.view) ? '' : 'none'; });
+      document.querySelectorAll('[data-admin-only]').forEach(el => { el.style.display = isAdmin() ? '' : 'none'; });
+      if (currentUser) {
+        document.getElementById('drawerUserName').textContent = currentUser.name;
+        document.getElementById('drawerUserEmail').textContent = currentUser.email + ' • ' + currentUser.role + (!isAdmin() && !canEdit() ? ' • عرض فقط' : '');
+      }
+    }
+
+    // ===== PASSWORDS (hashed, never stored in clear text when HTTPS is available) =====
+    async function makePassHash(email, pw) {
+      if (!(window.crypto && crypto.subtle)) return null;
+      const data = new TextEncoder().encode('startchem|' + email.toLowerCase() + '|' + pw);
+      const buf = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    async function verifyUser(email, pw) {
+      const u = db.users.find(x => x.email.toLowerCase() === email);
+      if (!u) return { user: null };
+      if (u.passHash) {
+        const h = await makePassHash(email, pw);
+        if (h === null) return { user: null, needHttps: true };
+        return { user: h === u.passHash ? u : null };
+      }
+      if (u.password !== undefined && u.password === pw) {
+        const h = await makePassHash(email, pw);
+        if (h) { u.passHash = h; delete u.password; await saveState(); } // upgrade old plain-text password
+        return { user: u };
+      }
+      return { user: null };
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const errBox = document.getElementById('authError');
+      errBox.classList.add('hidden');
+      const fail = (msg) => { errBox.textContent = msg; errBox.classList.remove('hidden'); };
+
+      if (authMode === 'register') {
+        // Cloud link only. Accounts are created by the admin from the Users page.
+        const cfgRaw = document.getElementById('firebaseConfigInput').value.trim();
+        let url = '';
+        if (cfgRaw) {
+          try { const p = JSON.parse(cfgRaw); if (p.databaseURL) url = p.databaseURL; }
+          catch (ex) { if (cfgRaw.startsWith('http')) url = cfgRaw; }
+        }
+        if (!url) return fail('الصق رابط قاعدة البيانات السحابية الذي يعطيه لك المدير.');
+        db.cloudDbUrl = url.replace(/\/$/, '');
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        await syncFromCloudIfConfigured();
+        switchAuthTab('login');
+        alert('تم ربط هذا الجهاز بالقاعدة السحابية. سجّل الدخول الآن بحسابك.');
+        return;
+      }
+
+      const email = document.getElementById('authEmail').value.trim().toLowerCase();
+      const password = document.getElementById('authPassword').value;
+      await syncFromCloudIfConfigured();
+      const res = await verifyUser(email, password);
+      if (res.needHttps) return fail('يجب فتح التطبيق عبر رابط آمن (HTTPS) لتسجيل الدخول.');
+      if (!res.user) return fail('بيانات الدخول غير صحيحة. تأكد من اسم المستخدم وكلمة المرور.');
+      currentUser = res.user;
+      document.getElementById('authPassword').value = '';
+      enterApp();
+    }
+
+    function enterApp() {
+      if (!getPerms().views.length) {
+        alert('لا توجد صفحات مسموحة لهذا الحساب. تواصل مع المدير.');
+        return logout();
+      }
+      localStorage.setItem(SESSION_KEY, currentUser.email.toLowerCase());
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      if (db.cloudDbUrl) document.getElementById('cloudDbUrlInput').value = db.cloudDbUrl;
+      applyPermissionsUI();
+      navigate(canView('dashboard') ? 'dashboard' : getPerms().views[0]);
+    }
+
+    function logout() {
+      currentUser = null;
+      localStorage.removeItem(SESSION_KEY);
+      document.getElementById('navDrawer').classList.add('hidden');
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+    }
+
+    // Re-read the account after every cloud sync so removed users / changed permissions apply immediately.
+    function refreshCurrentUser() {
+      if (!currentUser) return;
+      const fresh = db.users.find(u => u.email.toLowerCase() === currentUser.email.toLowerCase());
+      if (!fresh) { logout(); alert('تم إيقاف هذا الحساب. تواصل مع المدير.'); return; }
+      currentUser = fresh;
+      if (!getPerms().views.length) { logout(); return; }
+      applyPermissionsUI();
+      if (!canView(currentView)) navigate(getPerms().views[0]);
+    }
+
+    // NAVIGATION
+    function toggleDrawer() {
+      document.getElementById('navDrawer').classList.toggle('hidden');
+    }
+
+    function navigate(viewName) {
+      if (currentUser && !canView(viewName)) { alert('ليس لديك صلاحية الدخول إلى هذه الصفحة.'); return; }
+      currentView = viewName;
+      document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById('view-' + viewName).classList.remove('hidden');
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === viewName);
+      });
+      document.getElementById('navDrawer').classList.add('hidden');
+      renderAll();
+    }
+
+    // DASHBOARD RENDER
+    function toggleAlertsCollapse() {
+      alertsCollapsed = !alertsCollapsed;
+      document.getElementById('alertsListContainer').classList.toggle('hidden', alertsCollapsed);
+      document.getElementById('collapseAlertsBtn').textContent = alertsCollapsed ? '⌄' : '⌃';
+    }
+
+    function renderDashboard() {
+      const wh = document.getElementById('warehouseFilter').value;
+      const filteredItems = wh === 'ALL' ? db.items : db.items.filter(i => i.warehouse === wh);
+      const lowItems = filteredItems.filter(i => Number(i.qty) <= Number(i.minQty));
+      const overdueCustomers = db.customers.filter(c => Number(c.balance) > 0 && Number(c.overdueDays) >= 60);
+      const overdueSum = overdueCustomers.reduce((s, c) => s + Number(c.balance), 0);
+      const pendingInvoices = db.invoices.filter(inv => inv.status === 'PENDING' && Number(inv.daysPending) >= 2);
+
+      const totalAlerts = lowItems.length + overdueCustomers.length + pendingInvoices.length;
+      document.getElementById('alertsTotalCount').textContent = totalAlerts;
+
+      const alertsHTML = [];
+      if (lowItems.length > 0) {
+        alertsHTML.push(`
+          <div class="alert-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2 text-base sm:text-lg font-extrabold text-white">
+                <span class="text-amber-400">⚠️</span>
+                <span>${lowItems.length} صنف تحت حد الطلب</span>
+              </div>
+              <p class="text-xs text-gray-300 mt-1">محتاجين طلب شراء قريب (${lowItems.slice(0,2).map(x=>x.name).join('، ')}...)</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="showLowItemsQuick()" class="btn-dark px-4 py-2 text-xs font-bold">عرض</button>
+              <button onclick="openInventoryLowFilter()" class="btn-dark px-4 py-2 text-xs font-bold">افتح الشاشة ←</button>
+            </div>
+          </div>
+        `);
+      }
+      if (overdueCustomers.length > 0) {
+        alertsHTML.push(`
+          <div class="alert-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2 text-base sm:text-lg font-extrabold text-white">
+                <span class="text-amber-400">⚠️</span>
+                <span>${overdueCustomers.length} عميل عليه فلوس ومدفعش من 60 يوم</span>
+              </div>
+              <p class="text-xs text-gray-300 mt-1">إجمالي ${overdueSum.toLocaleString('en-US')} ج.</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="showOverdueQuick()" class="btn-dark px-4 py-2 text-xs font-bold">عرض</button>
+              <button onclick="navigate('customers')" class="btn-dark px-4 py-2 text-xs font-bold">افتح الشاشة ←</button>
+            </div>
+          </div>
+        `);
+      }
+      if (pendingInvoices.length > 0) {
+        alertsHTML.push(`
+          <div class="alert-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2 text-base sm:text-lg font-extrabold text-white">
+                <span class="text-amber-400">⚠️</span>
+                <span>${pendingInvoices.length} فاتورة مستنية إذن صرف من أكثر من يومين</span>
+              </div>
+              <p class="text-xs text-gray-300 mt-1">الفواتير دي اتحفظت من غير خصم مخزون — اتأكد إن البضاعة لسه في المخزن</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="showPendingInvoicesQuick()" class="btn-dark px-4 py-2 text-xs font-bold">عرض</button>
+              <button onclick="openSalesPendingFilter()" class="btn-dark px-4 py-2 text-xs font-bold">افتح الشاشة ←</button>
+            </div>
+          </div>
+        `);
+      }
+      if (alertsHTML.length === 0) {
+        alertsHTML.push('<div class="text-center py-6 text-emerald-400 font-bold text-sm">✅ ممتاز! لا توجد تنبيهات حرجة حالياً.</div>');
+      }
+      document.getElementById('alertsListContainer').innerHTML = alertsHTML.join('');
+
+      // KPIs
+      document.getElementById('kpiItems').textContent = db.items.length.toLocaleString('en-US');
+      document.getElementById('navItemsCount').textContent = db.items.length;
+      const totalRec = db.customers.reduce((s, c) => s + Number(c.balance), 0);
+      document.getElementById('kpiReceivables').textContent = totalRec.toLocaleString('en-US') + ' ج.';
+      const totalSales = db.invoices.reduce((s, i) => s + Number(i.total), 0);
+      document.getElementById('kpiSales').textContent = totalSales.toLocaleString('en-US') + ' ج.';
+      const treasuryBal = db.treasury.reduce((s, t) => s + (t.type === 'IN' ? Number(t.amount) : -Number(t.amount)), 0);
+      document.getElementById('kpiTreasury').textContent = treasuryBal.toLocaleString('en-US') + ' ج.';
+    }
+
+    function openInventoryLowFilter() {
+      navigate('inventory');
+      document.getElementById('invStatus').value = 'LOW';
+      renderInventory();
+    }
+
+    function openSalesPendingFilter() {
+      navigate('sales');
+      setSalesFilter('PENDING');
+    }
+
+    function showLowItemsQuick() {
+      const low = db.items.filter(i => Number(i.qty) <= Number(i.minQty));
+      openModal('أصناف تحت حد الطلب (' + low.length + ')', `
+        <div class="space-y-2 max-h-80 overflow-y-auto">
+          ${low.map(i => `
+            <div class="card-inner p-3 flex items-center justify-between text-xs">
+              <div>
+                <div class="font-bold text-white">${i.name}</div>
+                <div class="text-gray-400">كود: ${i.code} • ${i.warehouse}</div>
+              </div>
+              <div class="text-left">
+                <span class="text-amber-400 font-bold">الرصيد: ${i.qty}</span>
+                <div class="text-gray-400">حد الطلب: ${i.minQty}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `);
+    }
+
+    function showOverdueQuick() {
+      const list = db.customers.filter(c => Number(c.balance) > 0 && Number(c.overdueDays) >= 60);
+      openModal('عملاء متأخرون أكثر من 60 يوم', `
+        <div class="space-y-2 max-h-80 overflow-y-auto">
+          ${list.map(c => `
+            <div class="card-inner p-3 flex items-center justify-between text-xs">
+              <div>
+                <div class="font-bold text-white">${c.name}</div>
+                <div class="text-gray-400">تأخير: ${c.overdueDays} يوم</div>
+              </div>
+              <div class="text-amber-400 font-extrabold text-sm">${Number(c.balance).toLocaleString('en-US')} ج.</div>
+            </div>
+          `).join('')}
+        </div>
+      `);
+    }
+
+    function showPendingInvoicesQuick() {
+      const list = db.invoices.filter(inv => inv.status === 'PENDING');
+      openModal('فواتير بانتظار إذن صرف (' + list.length + ')', `
+        <div class="space-y-2 max-h-80 overflow-y-auto">
+          ${list.map(inv => `
+            <div class="card-inner p-3 flex items-center justify-between text-xs">
+              <div>
+                <div class="font-bold text-white">${inv.id} — ${inv.customerName}</div>
+                <div class="text-gray-400">الإجمالي: ${Number(inv.total).toLocaleString('en-US')} ج.</div>
+              </div>
+              <button onclick="dispatchInvoice('${inv.id}'); closeModal();" class="btn-green px-3 py-1.5 text-xs">اعتماد الصرف</button>
+            </div>
+          `).join('')}
+        </div>
+      `);
+    }
+
+    // INVENTORY RENDER & ACTIONS
+    function renderInventory() {
+      const q = document.getElementById('invSearch').value.trim().toLowerCase();
+      const wh = document.getElementById('invWarehouse').value;
+      const st = document.getElementById('invStatus').value;
+
+      let list = db.items.filter(it => {
+        const matchQ = !q || it.name.toLowerCase().includes(q) || String(it.code).includes(q);
+        const matchWh = wh === 'ALL' || it.warehouse === wh;
+        const isLow = Number(it.qty) <= Number(it.minQty);
+        const matchSt = st === 'ALL' || (st === 'LOW' && isLow) || (st === 'OK' && !isLow);
+        return matchQ && matchWh && matchSt;
+      });
+
+      const totalPages = Math.max(1, Math.ceil(list.length / INV_PER_PAGE));
+      if (invPage > totalPages) invPage = totalPages;
+      const start = (invPage - 1) * INV_PER_PAGE;
+      const pageItems = list.slice(start, start + INV_PER_PAGE);
+
+      document.getElementById('invShowingInfo').textContent = `عرض ${pageItems.length} من إجمالي ${list.length} صنف (صفحة ${invPage} من ${totalPages})`;
+
+      document.getElementById('inventoryTableBody').innerHTML = pageItems.map(it => {
+        const isLow = Number(it.qty) <= Number(it.minQty);
+        return `
+          <tr class="hover:bg-[#1e2120]">
+            <td class="py-3 px-4 font-mono text-xs text-emerald-400">${it.code}</td>
+            <td class="py-3 px-4 font-bold text-white">${it.name}</td>
+            <td class="py-3 px-4 text-xs text-gray-300">${it.warehouse}</td>
+            <td class="py-3 px-4 font-bold">${Number(it.price).toLocaleString('en-US')}</td>
+            <td class="py-3 px-4">
+              <span class="px-2 py-0.5 rounded-full text-xs font-bold ${isLow ? 'bg-amber-500/20 text-amber-400' : 'bg-emerald-500/15 text-emerald-400'}">
+                ${it.qty} ${isLow ? '⚠️' : ''}
+              </span>
+            </td>
+            <td class="py-3 px-4 text-xs text-gray-400">${it.minQty}</td>
+            <td class="py-3 px-4 flex gap-1.5">
+              <button onclick="adjustStock('${it.id}', 10)" class="btn-dark px-2 py-1 text-xs text-emerald-400" title="إضافة 10">+10</button>
+              <button onclick="deleteItem('${it.id}')" class="btn-dark px-2 py-1 text-xs text-red-400">حذف</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function changeInvPage(delta) {
+      invPage = Math.max(1, invPage + delta);
+      renderInventory();
+    }
+
+    function adjustStock(id, delta) {
+      const it = db.items.find(x => x.id === id);
+      if (it) {
+        it.qty = Math.max(0, Number(it.qty) + delta);
+        saveState();
+        renderAll();
+      }
+    }
+
+    function deleteItem(id) {
+      db.items = db.items.filter(x => x.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function openAddItemModal() {
+      openModal('إضافة صنف جديد للمخزن', `
+        <form onsubmit="submitNewItem(event)" class="space-y-3">
+          <div>
+            <label class="text-xs text-gray-400">كود الصنف</label>
+            <input id="niCode" required class="input-dark text-sm" placeholder="مثال: 512999" />
+          </div>
+          <div>
+            <label class="text-xs text-gray-400">اسم الصنف / الوصف</label>
+            <input id="niName" required class="input-dark text-sm" placeholder="مثال: عطر خوخ مركز 2725" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs text-gray-400">السعر (ج.)</label>
+              <input id="niPrice" type="number" step="0.01" required class="input-dark text-sm" />
+            </div>
+            <div>
+              <label class="text-xs text-gray-400">المخزن</label>
+              <select id="niWarehouse" class="input-dark text-sm">
+                <option value="المركز الرئيسي">المركز الرئيسي</option>
+                <option value="مخزن العبور">مخزن العبور</option>
+                <option value="مخزن 6 أكتوبر">مخزن 6 أكتوبر</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs text-gray-400">الكمية الافتتاحية</label>
+              <input id="niQty" type="number" value="20" required class="input-dark text-sm" />
+            </div>
+            <div>
+              <label class="text-xs text-gray-400">حد الطلب للتنبيه</label>
+              <input id="niMin" type="number" value="10" required class="input-dark text-sm" />
+            </div>
+          </div>
+          <button type="submit" class="btn-green w-full py-2.5 text-sm">حفظ الصنف</button>
+        </form>
+      `);
+    }
+
+    function submitNewItem(e) {
+      e.preventDefault();
+      db.items.unshift({
+        id: 'itm_' + Date.now(),
+        code: document.getElementById('niCode').value.trim(),
+        name: document.getElementById('niName').value.trim(),
+        price: Number(document.getElementById('niPrice').value),
+        warehouse: document.getElementById('niWarehouse').value,
+        qty: Number(document.getElementById('niQty').value),
+        minQty: Number(document.getElementById('niMin').value)
+      });
+      saveState();
+      closeModal();
+      renderAll();
+    }
+
+    function handleExcelImport(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const data = new Uint8Array(evt.target.result);
+        const wb = XLSX.read(data, { type: 'array' });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(ws);
+        let added = 0;
+        rows.forEach((r, idx) => {
+          const code = r.Material || r['الكود'] || r.Code || ('IMP-' + idx);
+          const name = r.Description || r['الوصف'] || r['الوصف في القائمة'] || r.Name;
+          const price = r['Price April2026'] || r['السعر'] || r['السعر (جنيه)'] || r.Price || 0;
+          if (name) {
+            const existing = db.items.find(x => String(x.code) === String(code));
+            if (existing) {
+              existing.price = Number(price);
+              existing.name = String(name).trim();
+            } else {
+              db.items.push({
+                id: 'imp_' + Date.now() + '_' + idx,
+                code: String(code),
+                name: String(name).trim(),
+                price: Number(price),
+                warehouse: 'المركز الرئيسي',
+                qty: 25,
+                minQty: 10
+              });
+            }
+            added++;
+          }
+        });
+        saveState();
+        renderAll();
+        alert('تم استيراد وتحديث ' + added + ' صنف بنجاح من ملف الإكسل!');
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    // SALES & DISPATCH
+    function setSalesFilter(f) {
+      salesFilter = f;
+      ['ALL', 'PENDING', 'DISPATCHED'].forEach(k => {
+        const btn = document.getElementById('sf-' + k);
+        if (btn) btn.className = k === f ? 'btn-dark px-3 py-1.5 text-xs font-bold border-emerald-500 text-emerald-400' : 'btn-dark px-3 py-1.5 text-xs font-bold';
+      });
+      renderSales();
+    }
+
+    function renderSales() {
+      const list = db.invoices.filter(inv => salesFilter === 'ALL' || inv.status === salesFilter);
+      document.getElementById('salesTableBody').innerHTML = list.map(inv => `
+        <tr class="hover:bg-[#1e2120]">
+          <td class="py-3 px-4 font-mono font-bold text-emerald-400">${inv.id}</td>
+          <td class="py-3 px-4 font-bold text-white">${inv.customerName}</td>
+          <td class="py-3 px-4 text-xs text-gray-400">${inv.date}</td>
+          <td class="py-3 px-4 font-extrabold">${Number(inv.total).toLocaleString('en-US')} ج.</td>
+          <td class="py-3 px-4">
+            ${inv.status === 'PENDING'
+              ? '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-400">معلقة بدون إذن صرف ⚠️</span>'
+              : '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400">تم الصرف والخصم ✅</span>'
+            }
+          </td>
+          <td class="py-3 px-4 flex flex-wrap gap-1.5">
+            ${inv.status === 'PENDING' ? `<button onclick="dispatchInvoice('${inv.id}')" class="btn-green px-2.5 py-1 text-xs">إصدار إذن صرف</button>` : ''}
+            <button onclick="printInvoice('${inv.id}')" class="btn-dark px-2.5 py-1 text-xs">🖨️ طباعة</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function dispatchInvoice(invId) {
+      const inv = db.invoices.find(x => x.id === invId);
+      if (!inv || inv.status === 'DISPATCHED') return;
+      inv.items.forEach(line => {
+        const it = db.items.find(x => String(x.code) === String(line.code));
+        if (it) it.qty = Math.max(0, Number(it.qty) - Number(line.qty));
+      });
+      inv.status = 'DISPATCHED';
+      inv.daysPending = 0;
+      saveState();
+      renderAll();
+    }
+
+    function openQuickInvoiceModal() {
+      const custOptions = db.customers.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+      const itemOptions = db.items.slice(0, 150).map(i => `<option value="${i.code}">${i.code} - ${i.name} (${i.price} ج.)</option>`).join('');
+      openModal('إنشاء فاتورة بيع جديدة', `
+        <form onsubmit="submitNewInvoice(event)" class="space-y-3">
+          <div>
+            <label class="text-xs text-gray-400">العميل</label>
+            <select id="invCust" class="input-dark text-sm">${custOptions}</select>
+          </div>
+          <div>
+            <label class="text-xs text-gray-400">الصنف</label>
+            <select id="invItem" class="input-dark text-sm">${itemOptions}</select>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs text-gray-400">الكمية</label>
+              <input id="invQty" type="number" value="5" min="1" required class="input-dark text-sm" />
+            </div>
+            <div>
+              <label class="text-xs text-gray-400">حالة المخزن</label>
+              <select id="invDispatchNow" class="input-dark text-sm">
+                <option value="DISPATCHED">صرف فوري وخصم من المخزن</option>
+                <option value="PENDING">حفظ الفاتورة (تنتظر إذن صرف)</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn-green w-full py-2.5 text-sm">حفظ الفاتورة</button>
+        </form>
+      `);
+    }
+
+    function submitNewInvoice(e) {
+      e.preventDefault();
+      const cust = db.customers.find(c => c.id === document.getElementById('invCust').value);
+      const item = db.items.find(i => String(i.code) === document.getElementById('invItem').value);
+      const qty = Number(document.getElementById('invQty').value);
+      const status = document.getElementById('invDispatchNow').value;
+      const total = qty * Number(item.price);
+
+      if (status === 'DISPATCHED') {
+        item.qty = Math.max(0, Number(item.qty) - qty);
+      }
+      cust.balance = Number(cust.balance) + total;
+
+      db.invoices.unshift({
+        id: 'INV-' + (1000 + db.invoices.length + 1),
+        customerId: cust.id,
+        customerName: cust.name,
+        date: new Date().toISOString().slice(0, 10),
+        daysPending: status === 'PENDING' ? 3 : 0,
+        status,
+        items: [{ code: item.code, name: item.name, qty, price: item.price }],
+        total
+      });
+      saveState();
+      closeModal();
+      renderAll();
+    }
+
+    function printInvoice(invId) {
+      const inv = db.invoices.find(x => x.id === invId);
+      if (!inv) return;
+      const area = document.getElementById('printArea');
+      area.innerHTML = `
+        <div style="direction:rtl; font-family:Cairo, sans-serif; border:2px solid #000; padding:24px;">
+          <div style="display:flex; justify-content:space-between; border-bottom:2px solid #000; padding-bottom:12px; margin-bottom:16px;">
+            <div>
+              <h1 style="margin:0; font-size:22px;">start chem</h1>
+              <p style="margin:4px 0 0; font-size:13px;">184 شارع الجيش - أمام مدرسة خليل أغا - القاهرة</p>
+            </div>
+            <div style="text-align:left;">
+              <h2 style="margin:0; font-size:18px;">فاتورة مبيعات: ${inv.id}</h2>
+              <p style="margin:4px 0 0; font-size:13px;">التاريخ: ${inv.date}</p>
+            </div>
+          </div>
+          <p><strong>السادة / العميل:</strong> ${inv.customerName}</p>
+          <table style="width:100%; border-collapse:collapse; margin-top:16px;">
+            <thead>
+              <tr style="background:#eee;">
+                <th style="border:1px solid #000; padding:8px;">الكود</th>
+                <th style="border:1px solid #000; padding:8px;">الصنف</th>
+                <th style="border:1px solid #000; padding:8px;">الكمية</th>
+                <th style="border:1px solid #000; padding:8px;">السعر</th>
+                <th style="border:1px solid #000; padding:8px;">الإجمالي</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${inv.items.map(l => `
+                <tr>
+                  <td style="border:1px solid #000; padding:8px; text-align:center;">${l.code}</td>
+                  <td style="border:1px solid #000; padding:8px;">${l.name}</td>
+                  <td style="border:1px solid #000; padding:8px; text-align:center;">${l.qty}</td>
+                  <td style="border:1px solid #000; padding:8px; text-align:center;">${l.price}</td>
+                  <td style="border:1px solid #000; padding:8px; text-align:center;">${l.qty * l.price}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+          <h3 style="text-align:left; margin-top:18px;">إجمالي الفاتورة: ${Number(inv.total).toLocaleString('en-US')} جنيه مصري</h3>
+        </div>
+      `;
+      window.print();
+    }
+
+    // PURCHASES, CUSTOMERS, SUPPLIERS, TREASURY, USERS
+    function renderPurchases() {
+      document.getElementById('purchasesTableBody').innerHTML = db.purchases.map(p => `
+        <tr>
+          <td class="py-3 px-4 font-mono text-emerald-400">${p.id}</td>
+          <td class="py-3 px-4 font-bold text-white">${p.supplier}</td>
+          <td class="py-3 px-4">${p.itemName}</td>
+          <td class="py-3 px-4 font-bold">${p.qty}</td>
+          <td class="py-3 px-4 font-bold text-amber-400">${Number(p.total).toLocaleString('en-US')} ج.</td>
+          <td class="py-3 px-4 text-xs text-gray-400">${p.date}</td>
+        </tr>
+      `).join('');
+    }
+
+    function openPurchaseModal() {
+      const supOpts = db.suppliers.map(s => `<option value="${s.name}">${s.name}</option>`).join('');
+      const itemOpts = db.items.slice(0, 150).map(i => `<option value="${i.code}">${i.code} - ${i.name}</option>`).join('');
+      openModal('تسجيل فاتورة شراء وتغذية المخزن', `
+        <form onsubmit="submitPurchase(event)" class="space-y-3">
+          <div>
+            <label class="text-xs text-gray-400">المورد</label>
+            <select id="purSup" class="input-dark text-sm">${supOpts}</select>
+          </div>
+          <div>
+            <label class="text-xs text-gray-400">الصنف الوارد</label>
+            <select id="purItem" class="input-dark text-sm">${itemOpts}</select>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs text-gray-400">الكمية الواردة</label>
+              <input id="purQty" type="number" value="25" min="1" required class="input-dark text-sm" />
+            </div>
+            <div>
+              <label class="text-xs text-gray-400">سعر الشراء للوحدة</label>
+              <input id="purCost" type="number" value="500" required class="input-dark text-sm" />
+            </div>
+          </div>
+          <button type="submit" class="btn-green w-full py-2.5 text-sm">حفظ وإضافة للمخزن</button>
+        </form>
+      `);
+    }
+
+    function submitPurchase(e) {
+      e.preventDefault();
+      const sup = document.getElementById('purSup').value;
+      const it = db.items.find(x => String(x.code) === document.getElementById('purItem').value);
+      const qty = Number(document.getElementById('purQty').value);
+      const cost = Number(document.getElementById('purCost').value);
+      it.qty = Number(it.qty) + qty;
+      db.purchases.unshift({
+        id: 'PUR-' + (500 + db.purchases.length + 1),
+        supplier: sup,
+        itemCode: it.code,
+        itemName: it.name,
+        qty,
+        total: qty * cost,
+        date: new Date().toISOString().slice(0, 10)
+      });
+      saveState();
+      closeModal();
+      renderAll();
+    }
+
+    function renderCustomers() {
+      document.getElementById('customersTableBody').innerHTML = db.customers.map(c => `
+        <tr>
+          <td class="py-3 px-4 font-bold text-white">${c.name}</td>
+          <td class="py-3 px-4 text-xs text-gray-300" dir="ltr">${c.phone}</td>
+          <td class="py-3 px-4 font-extrabold text-amber-400">${Number(c.balance).toLocaleString('en-US')} ج.</td>
+          <td class="py-3 px-4">
+            <span class="px-2 py-0.5 rounded-full text-xs font-bold ${c.overdueDays >= 60 ? 'bg-red-500/20 text-red-400' : 'bg-emerald-500/15 text-emerald-400'}">
+              ${c.overdueDays} يوم
+            </span>
+          </td>
+          <td class="py-3 px-4">
+            <button onclick="collectFromCustomer('${c.id}')" class="btn-green px-3 py-1 text-xs">تحصيل دفعة</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function collectFromCustomer(custId) {
+      const c = db.customers.find(x => x.id === custId);
+      const val = prompt('أدخل المبلغ المحصل من ' + c.name + ' (المديونية: ' + c.balance + ' ج.):', c.balance);
+      if (val && !isNaN(val)) {
+        const paid = Number(val);
+        c.balance = Math.max(0, Number(c.balance) - paid);
+        if (c.balance === 0) c.overdueDays = 0;
+        db.treasury.unshift({
+          id: 'tr_' + Date.now(),
+          date: new Date().toISOString().slice(0, 10),
+          desc: 'تحصيل من العميل: ' + c.name,
+          type: 'IN',
+          amount: paid
+        });
+        saveState();
+        renderAll();
+      }
+    }
+
+    function openCustomerModal() {
+      openModal('إضافة عميل جديد', `
+        <form onsubmit="submitCustomer(event)" class="space-y-3">
+          <input id="ncName" required placeholder="اسم العميل / الشركة" class="input-dark text-sm" />
+          <input id="ncPhone" required placeholder="رقم الهاتف" class="input-dark text-sm" />
+          <input id="ncBal" type="number" value="0" placeholder="الرصيد الافتتاحي" class="input-dark text-sm" />
+          <button type="submit" class="btn-green w-full py-2.5 text-sm">حفظ العميل</button>
+        </form>
+      `);
+    }
+
+    function submitCustomer(e) {
+      e.preventDefault();
+      db.customers.unshift({
+        id: 'c_' + Date.now(),
+        name: document.getElementById('ncName').value.trim(),
+        phone: document.getElementById('ncPhone').value.trim(),
+        balance: Number(document.getElementById('ncBal').value),
+        overdueDays: 0
+      });
+      saveState();
+      closeModal();
+      renderAll();
+    }
+
+    function renderSuppliers() {
+      document.getElementById('suppliersTableBody').innerHTML = db.suppliers.map(s => `
+        <tr>
+          <td class="py-3 px-4 font-bold text-white">${s.name}</td>
+          <td class="py-3 px-4 text-xs text-gray-300">${s.category}</td>
+          <td class="py-3 px-4 text-xs text-gray-300" dir="ltr">${s.phone}</td>
+          <td class="py-3 px-4 font-bold text-amber-400">${Number(s.balance).toLocaleString('en-US')} ج.</td>
+          <td class="py-3 px-4">
+            <button onclick="paySupplier('${s.id}')" class="btn-dark px-3 py-1 text-xs text-emerald-400">سداد دفعة</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function paySupplier(id) {
+      const s = db.suppliers.find(x => x.id === id);
+      const val = prompt('أدخل المبلغ المسدد للمورد ' + s.name + ':', '10000');
+      if (val && !isNaN(val)) {
+        const amt = Number(val);
+        s.balance = Math.max(0, Number(s.balance) - amt);
+        db.treasury.unshift({
+          id: 'tr_' + Date.now(),
+          date: new Date().toISOString().slice(0, 10),
+          desc: 'سداد للمورد: ' + s.name,
+          type: 'OUT',
+          amount: amt
+        });
+        saveState();
+        renderAll();
+      }
+    }
+
+    function openSupplierModal() {
+      openModal('إضافة مورد جديد', `
+        <form onsubmit="submitSupplier(event)" class="space-y-3">
+          <input id="nsName" required placeholder="اسم المورد" class="input-dark text-sm" />
+          <input id="nsCat" required placeholder="التخصص (زيوت عطرية / خامات...)" class="input-dark text-sm" />
+          <input id="nsPhone" required placeholder="رقم الهاتف" class="input-dark text-sm" />
+          <input id="nsBal" type="number" value="0" placeholder="الرصيد المستحق" class="input-dark text-sm" />
+          <button type="submit" class="btn-green w-full py-2.5 text-sm">حفظ المورد</button>
+        </form>
+      `);
+    }
+
+    function submitSupplier(e) {
+      e.preventDefault();
+      db.suppliers.unshift({
+        id: 's_' + Date.now(),
+        name: document.getElementById('nsName').value.trim(),
+        category: document.getElementById('nsCat').value.trim(),
+        phone: document.getElementById('nsPhone').value.trim(),
+        balance: Number(document.getElementById('nsBal').value)
+      });
+      saveState();
+      closeModal();
+      renderAll();
+    }
+
+    function renderTreasury() {
+      document.getElementById('treasuryTableBody').innerHTML = db.treasury.map(t => `
+        <tr>
+          <td class="py-3 px-4 text-xs text-gray-400">${t.date}</td>
+          <td class="py-3 px-4 font-bold text-white">${t.desc}</td>
+          <td class="py-3 px-4">
+            <span class="px-2 py-0.5 rounded-full text-xs font-bold ${t.type === 'IN' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-red-500/20 text-red-400'}">
+              ${t.type === 'IN' ? 'قبض / وارد' : 'صرف / مصروف'}
+            </span>
+          </td>
+          <td class="py-3 px-4 font-extrabold ${t.type === 'IN' ? 'text-emerald-400' : 'text-red-400'}">
+            ${t.type === 'IN' ? '+' : '-'}${Number(t.amount).toLocaleString('en-US')} ج.
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openTreasuryModal() {
+      openModal('تسجيل حركة خزينة', `
+        <form onsubmit="submitTreasury(event)" class="space-y-3">
+          <select id="trType" class="input-dark text-sm">
+            <option value="IN">إيراد / قبض نقدية (+)</option>
+            <option value="OUT">مصروفات / صرف نقدية (-)</option>
+          </select>
+          <input id="trDesc" required placeholder="البيان (مثال: مصاريف نقل / إيجار / تحصيل)" class="input-dark text-sm" />
+          <input id="trAmount" type="number" required placeholder="المبلغ بالجنيه" class="input-dark text-sm" />
+          <button type="submit" class="btn-green w-full py-2.5 text-sm">تسجيل الحركة</button>
+        </form>
+      `);
+    }
+
+    function submitTreasury(e) {
+      e.preventDefault();
+      db.treasury.unshift({
+        id: 'tr_' + Date.now(),
+        date: new Date().toISOString().slice(0, 10),
+        desc: document.getElementById('trDesc').value.trim(),
+        type: document.getElementById('trType').value,
+        amount: Number(document.getElementById('trAmount').value)
+      });
+      saveState();
+      closeModal();
+      renderAll();
+    }
+
+    function renderUsers() {
+      const box = document.getElementById('usersListContainer');
+      if (!box) return;
+      if (!isAdmin()) { box.innerHTML = ''; return; }
+      box.innerHTML = db.users.map((u, i) => {
+        const p = getPerms(u);
+        const names = p.views.map(v => (ALL_VIEWS.find(x => x[0] === v) || [v, v])[1]).join('، ');
+        const summary = isAdmin(u) ? 'صلاحيات كاملة' : names + (p.readOnly ? ' — (عرض فقط)' : '');
+        return `
+        <div class="card-inner p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-white text-sm">${esc(u.name)}</div>
+              <div class="text-xs text-emerald-400 font-mono" dir="ltr">${esc(u.email)}</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-[#232725] text-xs text-gray-300 shrink-0">${esc(u.role)}</span>
+          </div>
+          <div class="text-[11px] text-gray-400 leading-relaxed">${esc(summary)}</div>
+          <div class="flex gap-2">
+            <button onclick="openUserModal(${i})" class="btn-dark px-3 py-1.5 text-xs">تعديل الصلاحيات</button>
+            <button onclick="deleteUser(${i})" class="btn-dark px-3 py-1.5 text-xs text-red-400">حذف</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function applyRolePreset() {
+      const role = document.getElementById('nuRole').value;
+      const p = ROLE_PRESETS[role];
+      document.getElementById('nuPermBox').style.display = role === ADMIN_ROLE ? 'none' : '';
+      document.querySelectorAll('.nuView').forEach(c => { c.checked = p.views.includes(c.value); });
+      document.getElementById('nuReadOnly').checked = p.readOnly;
+    }
+
+    function openUserModal(idx) {
+      const u = typeof idx === 'number' ? db.users[idx] : null;
+      const p = u ? getPerms(u) : ROLE_PRESETS['محاسب ومبيعات'];
+      const role = u ? u.role : 'محاسب ومبيعات';
+      openModal(u ? 'تعديل مستخدم / صلاحيات' : 'إضافة مستخدم جديد للنظام', `
+        <form onsubmit="submitUser(event, ${u ? idx : -1})" class="space-y-3">
+          <input id="nuName" required placeholder="الاسم (مثال: أ. محمد - محاسب)" value="${esc(u ? u.name : '')}" class="input-dark text-sm" />
+          <input id="nuEmail" required ${u ? 'readonly' : ''} placeholder="اسم المستخدم للدخول" value="${esc(u ? u.email : '')}" class="input-dark text-sm text-left" dir="ltr" autocomplete="off" />
+          <input id="nuPass" type="password" ${u ? '' : 'required'} minlength="6" placeholder="${u ? 'كلمة مرور جديدة (اتركها فارغة للإبقاء على الحالية)' : 'كلمة المرور (6 أحرف على الأقل)'}" class="input-dark text-sm text-left" dir="ltr" autocomplete="new-password" />
+          <select id="nuRole" onchange="applyRolePreset()" class="input-dark text-sm">
+            ${Object.keys(ROLE_PRESETS).map(r => `<option value="${r}" ${r === role ? 'selected' : ''}>${r}${r === ADMIN_ROLE ? ' (صلاحيات كاملة)' : ''}</option>`).join('')}
+          </select>
+          <div id="nuPermBox" class="card-inner p-3 space-y-2" style="${role === ADMIN_ROLE ? 'display:none' : ''}">
+            <div class="text-xs font-bold text-emerald-400">الصفحات المسموح بها لهذا الموظف:</div>
+            ${ALL_VIEWS.filter(v => v[0] !== 'users').map(v => `
+              <label class="flex items-center gap-2 text-xs text-gray-200"><input type="checkbox" class="nuView" value="${v[0]}" ${p.views.includes(v[0]) ? 'checked' : ''} /> ${v[1]}</label>`).join('')}
+            <label class="flex items-center gap-2 text-xs text-amber-400 border-t border-[#2b2f2d] pt-2"><input type="checkbox" id="nuReadOnly" ${p.readOnly ? 'checked' : ''} /> عرض فقط (بدون إضافة أو تعديل أو حذف)</label>
+          </div>
+          <button type="submit" class="btn-green w-full py-2.5 text-sm">${u ? 'حفظ التعديلات' : 'إنشاء المستخدم'}</button>
+        </form>
+      `);
+    }
+
+    async function submitUser(e, idx) {
+      e.preventDefault();
+      const name = document.getElementById('nuName').value.trim();
+      const email = document.getElementById('nuEmail').value.trim().toLowerCase();
+      const pass = document.getElementById('nuPass').value;
+      const role = document.getElementById('nuRole').value;
+      const views = Array.from(document.querySelectorAll('.nuView:checked')).map(c => c.value);
+      const readOnly = document.getElementById('nuReadOnly').checked;
+      if (role !== ADMIN_ROLE && !views.length) { alert('اختر صفحة واحدة على الأقل.'); return; }
+      if (idx < 0 && db.users.some(u => u.email.toLowerCase() === email)) { alert('اسم المستخدم مستخدم بالفعل.'); return; }
+      const rec = idx >= 0 ? db.users[idx] : { email };
+      if (idx >= 0 && isAdmin(rec) && role !== ADMIN_ROLE && db.users.filter(x => isAdmin(x)).length === 1) {
+        alert('لا يمكن تغيير دور المدير الوحيد في النظام.'); return;
+      }
+      rec.name = name;
+      rec.role = role;
+      if (role === ADMIN_ROLE) delete rec.perms; else rec.perms = { views, readOnly };
+      if (pass) {
+        const h = await makePassHash(email, pass);
+        if (h) { rec.passHash = h; delete rec.password; } else { rec.password = pass; delete rec.passHash; }
+      }
+      if (idx < 0) db.users.push(rec);
+      await saveState();
+      closeModal();
+      renderUsers();
+      refreshCurrentUser();
+    }
+
+    async function deleteUser(idx) {
+      const u = db.users[idx];
+      if (!u) return;
+      if (currentUser && u.email.toLowerCase() === currentUser.email.toLowerCase()) { alert('لا يمكنك حذف حسابك الحالي.'); return; }
+      if (isAdmin(u) && db.users.filter(x => isAdmin(x)).length === 1) { alert('لا يمكن حذف المدير الوحيد.'); return; }
+      if (!confirm('حذف المستخدم «' + u.name + '» نهائياً؟ لن يستطيع الدخول بعد الآن.')) return;
+      db.users.splice(idx, 1);
+      await saveState();
+      renderUsers();
+    }
+
+    function openChangePasswordModal() {
+      document.getElementById('navDrawer').classList.add('hidden');
+      openModal('🔑 تغيير كلمة المرور', `
+        <form onsubmit="submitChangePassword(event)" class="space-y-3">
+          <input id="cpOld" type="password" required placeholder="كلمة المرور الحالية" class="input-dark text-sm text-left" dir="ltr" autocomplete="current-password" />
+          <input id="cpNew" type="password" required minlength="6" placeholder="كلمة المرور الجديدة (6 أحرف على الأقل)" class="input-dark text-sm text-left" dir="ltr" autocomplete="new-password" />
+          <button type="submit" class="btn-green w-full py-2.5 text-sm">حفظ</button>
+        </form>
+      `);
+    }
+
+    async function submitChangePassword(e) {
+      e.preventDefault();
+      const email = currentUser.email.toLowerCase();
+      const res = await verifyUser(email, document.getElementById('cpOld').value);
+      if (!res.user) { alert('كلمة المرور الحالية غير صحيحة.'); return; }
+      const np = document.getElementById('cpNew').value;
+      const h = await makePassHash(email, np);
+      if (h) { res.user.passHash = h; delete res.user.password; } else { res.user.password = np; delete res.user.passHash; }
+      await saveState();
+      closeModal();
+      alert('تم تغيير كلمة المرور.');
+    }
+
+    async function saveCloudUrl() {
+      const url = document.getElementById('cloudDbUrlInput').value.trim();
+      db.cloudDbUrl = url;
+      await saveState();
+      document.getElementById('cloudUrlStatus').textContent = url ? '✅ تم الربط والمزامنة السحابية بنجاح!' : 'تم إيقاف الربط السحابي (يعمل محلياً).';
+    }
+
+    // BACKUP EXPORT / IMPORT
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'StartChem_ERP_Backup_' + new Date().toISOString().slice(0,10) + '.json';
+      a.click();
+    }
+
+    function importBackupJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const parsed = JSON.parse(evt.target.result);
+          if (parsed && parsed.items) {
+            db = parsed;
+            saveState();
+            renderAll();
+            alert('تمت استعادة النسخة الاحتياطية بنجاح!');
+          }
+        } catch (err) {
+          alert('ملف غير صالح.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // MODAL HELPERS
+    function openModal(title, html) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = html;
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+    }
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.add('hidden');
+    }
+
+    function renderAll() {
+      renderDashboard();
+      renderInventory();
+      renderSales();
+      renderPurchases();
+      renderCustomers();
+      renderSuppliers();
+      renderTreasury();
+      renderUsers();
+    }
+
+    // PWA: manifest.json + sw.js are real files next to index.html (needs HTTPS hosting)
+    (function setupPWA() {
+      if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      }
+      window.addEventListener('appinstalled', () => {
+        const btn = document.getElementById('installAppBtn');
+        if (btn) btn.classList.add('hidden');
+      });
+    })();
+
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('installAppBtn');
+      if (btn) btn.classList.remove('hidden');
+    });
+
+    async function triggerInstallApp() {
+      if (!deferredInstallPrompt) {
+        openInstallGuideModal();
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      const btn = document.getElementById('installAppBtn');
+      if (btn && outcome === 'accepted') btn.classList.add('hidden');
+    }
+
+    function openInstallGuideModal() {
+      openModal('📲 تثبيت start chem كتطبيق على جهازك', `
+        <div class="space-y-3 text-xs text-gray-200 leading-relaxed">
+          <div class="card-inner p-3 space-y-1">
+            <div class="font-extrabold text-emerald-400">1. على أندرويد (Chrome):</div>
+            <p>افتح الملف أو الرابط في متصفح Chrome، ثم اضغط على زر <strong>«تثبيت التطبيق»</strong> بالأعلى أو من القائمة <strong>(⋮) ← تثبيت التطبيق / إضافة إلى الشاشة الرئيسية</strong>.</p>
+          </div>
+          <div class="card-inner p-3 space-y-1">
+            <div class="font-extrabold text-emerald-400">2. على آيفون / آيباد (Safari):</div>
+            <p>افتح الصفحة في متصفح Safari، ثم اضغط على أيقونة المشاركة <strong>(مربع وبداخله سهم لأعلى)</strong> واختر <strong>«إضافة إلى الشاشة الرئيسية» (Add to Home Screen)</strong>.</p>
+          </div>
+          <div class="card-inner p-3 space-y-1">
+            <div class="font-extrabold text-emerald-400">3. على الكمبيوتر (Chrome / Edge):</div>
+            <p>من شريط العنوان بالأعلى اضغط على أيقونة التثبيت <strong>(Install / ⊕)</strong> أو من قائمة المتصفح اختر <strong>«تثبيت start chem»</strong> ليفتح في نافذة مستقلة بدون شريط متصفح.</p>
+          </div>
+        </div>
+      `);
+    }
+
+    // AUTO-CLOUD SYNC PRESET FOR START CHEM
+    (function setupAutoCloud() {
+      // ضع هنا رابط قاعدة Firebase الخاص بالشركة ليتصل به كل موظف تلقائياً بدون أي إعداد:
+      const PRESET_CLOUD_URL = "";
+      if (PRESET_CLOUD_URL && !db.cloudDbUrl) {
+        db.cloudDbUrl = PRESET_CLOUD_URL;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      }
+      // (sync + session restore handled below)
+    })();
+
+    // ===== ENFORCE PERMISSIONS ON EVERY ACTION =====
+    (function guardActions() {
+      const WRITE = {
+        inventory: ['adjustStock', 'deleteItem', 'openAddItemModal', 'submitNewItem', 'handleExcelImport'],
+        sales: ['dispatchInvoice', 'openQuickInvoiceModal', 'submitNewInvoice'],
+        purchases: ['openPurchaseModal', 'submitPurchase'],
+        customers: ['collectFromCustomer', 'openCustomerModal', 'submitCustomer'],
+        suppliers: ['paySupplier', 'openSupplierModal', 'submitSupplier'],
+        treasury: ['openTreasuryModal', 'submitTreasury']
+      };
+      const ADMIN_ONLY = ['saveCloudUrl', 'exportBackupJSON', 'importBackupJSON', 'openUserModal', 'submitUser', 'deleteUser'];
+      const wrap = (name, allowed, msg) => {
+        const f = window[name];
+        if (typeof f !== 'function') return;
+        window[name] = function (...args) {
+          if (!currentUser || !allowed()) { alert(msg); return; }
+          return f.apply(this, args);
+        };
+      };
+      Object.keys(WRITE).forEach(view => WRITE[view].forEach(fn =>
+        wrap(fn, () => canView(view) && canEdit(), 'ليس لديك صلاحية تنفيذ هذا الإجراء (حسابك للعرض فقط أو لا يشمل هذه الصفحة).')));
+      ADMIN_ONLY.forEach(fn => wrap(fn, () => isAdmin(), 'هذا الإجراء متاح لمدير النظام فقط.'));
+    })();
+
+    // Keep employees' phones up to date and restore the session when the app is reopened.
+    (async function restoreSession() {
+      if (db.cloudDbUrl) await syncFromCloudIfConfigured();
+      const email = localStorage.getItem(SESSION_KEY);
+      const u = email && db.users.find(x => x.email.toLowerCase() === email);
+      if (u) { currentUser = u; enterApp(); }
+    })();
+
+    document.addEventListener('visibilitychange', async () => {
+      if (document.visibilityState !== 'visible' || !currentUser || !db.cloudDbUrl) return;
+      await syncFromCloudIfConfigured();
+      refreshCurrentUser();
+      if (currentUser) renderAll();
+    });
+
+  </script>
+</body>
+</html>
